@@ -15,7 +15,14 @@ The owner also expects to use this on an AMD Strix Halo unified-memory
 system, not only on the RTX 4090. No CUDA there, and no VRAM/RAM split. See
 "Target hardware" in the README. The design must not depend on CUDA: CPU zstd
 is the required backend, GPU codecs are optional. Not yet known: that
-machine's RAM size, OS, inference stack and which model it should run.
+machine's OS and which model it should run. Known: it has 128 GB; it will run
+llama.cpp and Halogen. Halogen is a closed binary under a proprietary licence
+with its own model format and no plugin interface, so llama.cpp is the only
+engine there that can be modified.
+
+The model and the compressed cache live on the SATA SSD labelled E
+(`models` and `cache` are symlinks). The owner asked not to fill the OS NVMe
+drive.
 
 ## Project goal
 

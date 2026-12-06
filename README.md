@@ -293,11 +293,14 @@ GPU). The index is 1.2 MB and 0.3 MB.
 Time to fetch one expert (12.6 MB) from the mapped file into VRAM, 48 experts,
 median (90th percentile):
 
-| source | warm (in page cache) | cold, NVMe SSD | cold, spinning disk |
-|---|---|---|---|
-| zstd cache, decode on 8 CPU threads, copy to GPU | 2.0 ms (2.1) | 10.6 ms (12.7) | 277 ms (527) |
-| ANS cache, copy compressed to GPU, decode there | 0.8 ms (0.9) | 5.4 ms (10.3) | 146 ms (156) |
-| uncompressed safetensors, copy to GPU | 0.7 ms (0.7) | 7.8 ms (8.2) | 145 ms (170) |
+| source | warm (in page cache) | cold, NVMe SSD | cold, SATA SSD | cold, spinning disk |
+|---|---|---|---|---|
+| zstd cache, decode on 8 CPU threads, copy to GPU | 2.0 ms (2.1) | 10.6 ms (12.7) | 16.9 ms (17.2) | 277 ms (527) |
+| ANS cache, copy compressed to GPU, decode there | 0.8 ms (0.9) | 5.4 ms (10.3) | 26.5 ms (32.2) | 146 ms (156) |
+| uncompressed safetensors, copy to GPU | 0.7 ms (0.7) | 7.8 ms (8.2) | 37.3 ms (37.6) | 145 ms (170) |
+
+The model and cache now live on the SATA SSD (`models` and `cache` in the repo
+are symlinks to it); results are in `results/store_mmap_{nvme,ssd,hdd}*`.
 
 ![fetch from mmap, NVMe](results/store_mmap_nvme.png)
 
@@ -305,8 +308,14 @@ median (90th percentile):
   in 0.8 ms, about the same as copying uncompressed weights (0.7 ms), while
   holding a third less memory. The portable zstd path takes 2.0 ms.
 - **Cold from an SSD, the ANS cache is faster than uncompressed weights**
-  (5.4 against 7.8 ms), because there is a third less to read. The zstd path
-  is slower cold (10.6 ms); the cause was not investigated.
+  (5.4 against 7.8 ms on NVMe, 26.5 against 37.3 ms on SATA), because there
+  is a third less to read. The zstd path is the fastest cold source on SATA
+  (16.9 ms, its 8 threads read in parallel) and the slowest on NVMe (10.6 ms);
+  the cause was not investigated.
+- **Cold reads straight after a large write are much slower.** The first SATA
+  run, made right after writing 47 GB to that drive, gave 130 to 190 ms per
+  expert; a minute later the same run gave the figures above. The table uses
+  the second run.
 - **Negative: a spinning disk is unusable cold**, 150 to 280 ms per expert
   for every source. The cache belongs on an SSD, or the machine needs enough
   RAM to keep it in the page cache.
