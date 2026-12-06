@@ -1,0 +1,417 @@
+{
+  "env": {
+    "timestamp_utc": "2026-12-06T20:01:57+00:00",
+    "seed": 0,
+    "git_commit": "2a8ddf1965f8aec694cc28fcdcae351c24765f78",
+    "platform": "Linux-6.17.0-42-generic-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "cpu_model": "AMD Ryzen 7 5800X3D 8-Core Processor",
+    "cpu_cores": 16,
+    "ram_gb": 62.7,
+    "disk_free_gb": 1627.4,
+    "gpu": {
+      "name": "NVIDIA GeForce RTX 4090",
+      "vram_gb": 23.5,
+      "cuda": "13.2"
+    },
+    "libs": {
+      "numpy": "2.5.5",
+      "torch": "2.15.0",
+      "transformers": "5.26.0",
+      "safetensors": "0.8.0",
+      "zstandard": "0.26.0",
+      "lz4": "4.4.5",
+      "pandas": "3.1.2",
+      "matplotlib": "3.11.2",
+      "psutil": "7.2.2",
+      "dfloat11": "0.5.0",
+      "cupy-cuda13x": "14.2.0",
+      "nvidia-nvcomp-cu13": "6.1.0.15",
+      "bitsandbytes": null,
+      "accelerate": "1.16.0"
+    }
+  },
+  "args": {
+    "model_dir": "/mnt/33e78872-df73-4175-8bbe-3cc652b3d15b/compressiontest/lcmoe/models/OLMoE-1B-7B-0924",
+    "tensors": "24",
+    "layers": "0,5,10,15",
+    "quick": "True",
+    "seed": "0"
+  },
+  "notes": {
+    "sample": "ideas 1 and 4: 4 expert tensors, seeded; idea 3: layers [0], all experts",
+    "idea 1": "bits are per weight for the codes. huffman_bits is the exact size of one global Huffman table; zstd19_bits is measured on one byte per code. side_info_bits is the extra cost of scales (ECSQ and row-max formats: one 16-bit scale per row, under 0.02 bits). Error is relative weight MSE, a proxy for model quality",
+    "idea 3": "var_* are fractions of total energy; compare with the independent_baseline columns. Similarity up to a permutation of neurons is not tested",
+    "idea 4": "plug-in conditional entropies from joint counts; with few samples they are biased low (they overstate the gain), most for contexts with many cells"
+  },
+  "sampled_tensors": [
+    "model.layers.12.mlp.experts.27.down_proj.weight",
+    "model.layers.2.mlp.experts.19.down_proj.weight",
+    "model.layers.7.mlp.experts.43.down_proj.weight",
+    "model.layers.4.mlp.experts.19.up_proj.weight"
+  ],
+  "ecsq_verdict": {
+    "nf4_rel_mse": 0.008492963459024363,
+    "nf4_code_bits": 4.0,
+    "nf4_entropy_coded_bits": 3.924407958984375,
+    "ecsq_bits_to_match_nf4_mse": 3.7267488215335356,
+    "ecsq_mse_reduction_at_4.0_bits": 1.43905658062907,
+    "ecsq_mse_reduction_at_nf4_entropy_coded_bits": 1.3001132406643434,
+    "bits_saved_vs_nf4_at_equal_mse": 0.2732511784664644,
+    "size_reduction_pct_vs_nf4_at_equal_mse": 6.831279461661611
+  },
+  "ecsq": [
+    {
+      "quantizer": "nf4",
+      "levels_used": 16,
+      "fixed_bits": 4.0,
+      "entropy_bits": 3.8811805021206416,
+      "huffman_bits": 3.924407958984375,
+      "zstd19_bits": 3.9337282180786133,
+      "side_info_bits": 0.5,
+      "rel_mse": 0.008492963459024363,
+      "snr_db": 20.709407444632415,
+      "note": "blocks of 64, absmax; side info = fp32 absmax per block (0.127 with bitsandbytes double quantization)"
+    },
+    {
+      "quantizer": "int4-rowmax",
+      "levels_used": 15,
+      "fixed_bits": 4.0,
+      "entropy_bits": 3.0660620310075135,
+      "huffman_bits": 3.1207597255706787,
+      "zstd19_bits": 3.1323232650756836,
+      "side_info_bits": 0.0,
+      "rel_mse": 0.021515933696958662,
+      "snr_db": 16.67239802700722,
+      "note": "uniform, 15 levels, per-row absmax"
+    },
+    {
+      "quantizer": "int8-rowmax",
+      "levels_used": 255,
+      "fixed_bits": 8.0,
+      "entropy_bits": 7.2292551045085975,
+      "huffman_bits": 7.271177887916565,
+      "zstd19_bits": 7.293401718139648,
+      "side_info_bits": 0.0,
+      "rel_mse": 6.539619632036382e-05,
+      "snr_db": 41.84447511081188,
+      "note": "uniform, 255 levels, per-row absmax"
+    },
+    {
+      "quantizer": "ecsq-0.15",
+      "levels_used": 90,
+      "fixed_bits": NaN,
+      "entropy_bits": 4.785942117177344,
+      "huffman_bits": 4.813545823097229,
+      "zstd19_bits": 4.830645561218262,
+      "side_info_bits": 0.0,
+      "rel_mse": 0.001872686108111757,
+      "snr_db": 27.275350111667613,
+      "note": "uniform grid, step = 0.15 x row std, entropy-coded"
+    },
+    {
+      "quantizer": "ecsq-0.2",
+      "levels_used": 70,
+      "fixed_bits": NaN,
+      "entropy_bits": 4.371977278244282,
+      "huffman_bits": 4.405250310897827,
+      "zstd19_bits": 4.418147087097168,
+      "side_info_bits": 0.0,
+      "rel_mse": 0.003331961444661503,
+      "snr_db": 24.773000326156804,
+      "note": "uniform grid, step = 0.2 x row std, entropy-coded"
+    },
+    {
+      "quantizer": "ecsq-0.25",
+      "levels_used": 56,
+      "fixed_bits": NaN,
+      "entropy_bits": 4.05143550871083,
+      "huffman_bits": 4.093658447265625,
+      "zstd19_bits": 4.107712745666504,
+      "side_info_bits": 0.0,
+      "rel_mse": 0.00520410010596821,
+      "snr_db": 22.836543579499114,
+      "note": "uniform grid, step = 0.25 x row std, entropy-coded"
+    },
+    {
+      "quantizer": "ecsq-0.3",
+      "levels_used": 48,
+      "fixed_bits": NaN,
+      "entropy_bits": 3.790025592452477,
+      "huffman_bits": 3.822486996650696,
+      "zstd19_bits": 3.8360939025878906,
+      "side_info_bits": 0.0,
+      "rel_mse": 0.007490895936902929,
+      "snr_db": 21.25466236081138,
+      "note": "uniform grid, step = 0.3 x row std, entropy-coded"
+    },
+    {
+      "quantizer": "ecsq-0.35",
+      "levels_used": 41,
+      "fixed_bits": NaN,
+      "entropy_bits": 3.569565699361589,
+      "huffman_bits": 3.586816430091858,
+      "zstd19_bits": 3.5965747833251953,
+      "side_info_bits": 0.0,
+      "rel_mse": 0.010203626521686219,
+      "snr_db": 19.912454460382573,
+      "note": "uniform grid, step = 0.35 x row std, entropy-coded"
+    },
+    {
+      "quantizer": "ecsq-0.4",
+      "levels_used": 37,
+      "fixed_bits": NaN,
+      "entropy_bits": 3.3791776822905244,
+      "huffman_bits": 3.4238412380218506,
+      "zstd19_bits": 3.435360908508301,
+      "side_info_bits": 0.0,
+      "rel_mse": 0.013325171105732836,
+      "snr_db": 18.753272055810534,
+      "note": "uniform grid, step = 0.4 x row std, entropy-coded"
+    },
+    {
+      "quantizer": "ecsq-0.5",
+      "levels_used": 31,
+      "fixed_bits": NaN,
+      "entropy_bits": 3.062558994420513,
+      "huffman_bits": 3.117825984954834,
+      "zstd19_bits": 3.1282215118408203,
+      "side_info_bits": 0.0,
+      "rel_mse": 0.020811887193916682,
+      "snr_db": 16.81688536763714,
+      "note": "uniform grid, step = 0.5 x row std, entropy-coded"
+    },
+    {
+      "quantizer": "ecsq-0.6",
+      "levels_used": 26,
+      "fixed_bits": NaN,
+      "entropy_bits": 2.805809604411796,
+      "huffman_bits": 2.854147434234619,
+      "zstd19_bits": 2.864269256591797,
+      "side_info_bits": 0.0,
+      "rel_mse": 0.029972520307134688,
+      "snr_db": 15.23276736885489,
+      "note": "uniform grid, step = 0.6 x row std, entropy-coded"
+    },
+    {
+      "quantizer": "ecsq-0.75",
+      "levels_used": 21,
+      "fixed_bits": NaN,
+      "entropy_bits": 2.495824972783956,
+      "huffman_bits": 2.531618356704712,
+      "zstd19_bits": 2.5398101806640625,
+      "side_info_bits": 0.0,
+      "rel_mse": 0.046821822791432356,
+      "snr_db": 13.295516830603397,
+      "note": "uniform grid, step = 0.75 x row std, entropy-coded"
+    },
+    {
+      "quantizer": "ecsq-1.0",
+      "levels_used": 16,
+      "fixed_bits": NaN,
+      "entropy_bits": 2.1053257140412436,
+      "huffman_bits": 2.217109799385071,
+      "zstd19_bits": 2.2245302200317383,
+      "side_info_bits": 0.0,
+      "rel_mse": 0.08325105833957061,
+      "snr_db": 10.79610236763217,
+      "note": "uniform grid, step = 1.0 x row std, entropy-coded"
+    },
+    {
+      "quantizer": "ecsq-1.25",
+      "levels_used": 14,
+      "fixed_bits": NaN,
+      "entropy_bits": 1.8139345927984816,
+      "huffman_bits": 1.9220452308654785,
+      "zstd19_bits": 1.9288978576660156,
+      "side_info_bits": 0.0,
+      "rel_mse": 0.1300961533148829,
+      "snr_db": 8.857355444746768,
+      "note": "uniform grid, step = 1.25 x row std, entropy-coded"
+    }
+  ],
+  "context": [
+    {
+      "symbol": "bf16 exponent",
+      "context": "row x column scale buckets",
+      "H_order0_bits": 2.5573562224030804,
+      "H_conditional_bits": 2.5498742160806147,
+      "gain_bits": 0.007482006322465651,
+      "gain_pct": 0.2925680144565471,
+      "contexts_x_symbols_used": 704.0
+    },
+    {
+      "symbol": "bf16 exponent",
+      "context": "row scale bucket",
+      "H_order0_bits": 2.5573562224030804,
+      "H_conditional_bits": 2.552245082422628,
+      "gain_bits": 0.005111139980452428,
+      "gain_pct": 0.19986030634596633,
+      "contexts_x_symbols_used": 212.0
+    },
+    {
+      "symbol": "bf16 exponent",
+      "context": "per-tensor table (vs one global table)",
+      "H_order0_bits": 2.5573562224030804,
+      "H_conditional_bits": 2.5550051263190823,
+      "gain_bits": 0.0023510960839980832,
+      "gain_pct": 0.09193463403345585,
+      "contexts_x_symbols_used": NaN
+    },
+    {
+      "symbol": "bf16 exponent",
+      "context": "column scale bucket",
+      "H_order0_bits": 2.5573562224030804,
+      "H_conditional_bits": 2.555179295723854,
+      "gain_bits": 0.0021769266792261988,
+      "gain_pct": 0.08512410825507125,
+      "contexts_x_symbols_used": 146.0
+    },
+    {
+      "symbol": "bf16 exponent",
+      "context": "left neighbour",
+      "H_order0_bits": 2.5573562224030804,
+      "H_conditional_bits": 2.557260390492471,
+      "gain_bits": 9.583191060924534e-05,
+      "gain_pct": 0.003747303944977779,
+      "contexts_x_symbols_used": 364.0
+    },
+    {
+      "symbol": "bf16 exponent",
+      "context": "up neighbour",
+      "H_order0_bits": 2.5573562224030804,
+      "H_conditional_bits": 2.5573334658192253,
+      "gain_bits": 2.2756583855088053e-05,
+      "gain_pct": 0.0008898480256967991,
+      "contexts_x_symbols_used": 363.0
+    },
+    {
+      "symbol": "ecsq-0.35 code",
+      "context": "column scale bucket",
+      "H_order0_bits": 3.5695431881600608,
+      "H_conditional_bits": 3.567308945559227,
+      "gain_bits": 0.0022342426008337135,
+      "gain_pct": 0.06259183551118105,
+      "contexts_x_symbols_used": 217.0
+    },
+    {
+      "symbol": "ecsq-0.35 code",
+      "context": "left neighbour",
+      "H_order0_bits": 3.5695431881600608,
+      "H_conditional_bits": 3.5694588523434305,
+      "gain_bits": 8.433581663025436e-05,
+      "gain_pct": 0.0023626501259318192,
+      "contexts_x_symbols_used": 736.0
+    },
+    {
+      "symbol": "ecsq-0.35 code",
+      "context": "up neighbour",
+      "H_order0_bits": 3.5695431881600608,
+      "H_conditional_bits": 3.569478152251308,
+      "gain_bits": 6.503590875261978e-05,
+      "gain_pct": 0.0018219672749258111,
+      "contexts_x_symbols_used": 749.0
+    },
+    {
+      "symbol": "ecsq-0.35 code",
+      "context": "per-tensor table (vs one global table)",
+      "H_order0_bits": 3.5695431881600608,
+      "H_conditional_bits": 3.5695505653165243,
+      "gain_bits": -7.377156463483914e-06,
+      "gain_pct": -0.00020666948330961383,
+      "contexts_x_symbols_used": NaN
+    },
+    {
+      "symbol": "nf4 code",
+      "context": "column scale bucket",
+      "H_order0_bits": 3.8811740640031873,
+      "H_conditional_bits": 3.8791530180553355,
+      "gain_bits": 0.002021045947851796,
+      "gain_pct": 0.05207305610424527,
+      "contexts_x_symbols_used": 127.0
+    },
+    {
+      "symbol": "nf4 code",
+      "context": "left neighbour",
+      "H_order0_bits": 3.8811740640031873,
+      "H_conditional_bits": 3.8806852286814717,
+      "gain_bits": 0.0004888353217156194,
+      "gain_pct": 0.012595037317430089,
+      "contexts_x_symbols_used": 256.0
+    },
+    {
+      "symbol": "nf4 code",
+      "context": "position in block of 64",
+      "H_order0_bits": 3.8811740640031873,
+      "H_conditional_bits": 3.8810739911111227,
+      "gain_bits": 0.00010007289206459546,
+      "gain_pct": 0.0025784180357367576,
+      "contexts_x_symbols_used": 1024.0
+    },
+    {
+      "symbol": "nf4 code",
+      "context": "up neighbour",
+      "H_order0_bits": 3.8811740640031873,
+      "H_conditional_bits": 3.8811531626542086,
+      "gain_bits": 2.0901348978696888e-05,
+      "gain_pct": 0.0005385316049736367,
+      "contexts_x_symbols_used": 256.0
+    },
+    {
+      "symbol": "nf4 code",
+      "context": "per-tensor table (vs one global table)",
+      "H_order0_bits": 3.8811740640031873,
+      "H_conditional_bits": 3.881162513452127,
+      "gain_bits": 1.1550551060501846e-05,
+      "gain_pct": 0.0002976045616616374,
+      "contexts_x_symbols_used": NaN
+    }
+  ],
+  "cross_expert": [
+    {
+      "layer": 0,
+      "proj": "gate_proj",
+      "experts": 64,
+      "cos_mean_offdiag": 0.010607341924672309,
+      "cos_max_abs_offdiag": 0.11190619482779476,
+      "var_explained_by_mean_expert": 0.02624790398042207,
+      "var_top1_component": 0.030557624089498626,
+      "var_top8_components": 0.14470677283623565,
+      "independent_baseline_top1": 0.015625,
+      "independent_baseline_top8": 0.125,
+      "H_exponent_bits": 2.5692480827119324,
+      "H_exponent_given_other_expert": 2.5691530634051176,
+      "gain_bits": 9.501930681476978e-05
+    },
+    {
+      "layer": 0,
+      "proj": "up_proj",
+      "experts": 64,
+      "cos_mean_offdiag": -1.4544791891235921e-05,
+      "cos_max_abs_offdiag": 0.0025972661555964654,
+      "var_explained_by_mean_expert": 0.015610980789301053,
+      "var_top1_component": 0.020174461929425618,
+      "var_top8_components": 0.13917895189865048,
+      "independent_baseline_top1": 0.015625,
+      "independent_baseline_top8": 0.125,
+      "H_exponent_bits": 2.5708838345211857,
+      "H_exponent_given_other_expert": 2.570868318045884,
+      "gain_bits": 1.5516475301957655e-05
+    },
+    {
+      "layer": 0,
+      "proj": "down_proj",
+      "experts": 64,
+      "cos_mean_offdiag": -7.416805038030065e-06,
+      "cos_max_abs_offdiag": 0.002790633236449322,
+      "var_explained_by_mean_expert": 0.015618422532693337,
+      "var_top1_component": 0.021261950933863835,
+      "var_top8_components": 0.13829050679624738,
+      "independent_baseline_top1": 0.015625,
+      "independent_baseline_top8": 0.125,
+      "H_exponent_bits": 2.5637155747751024,
+      "H_exponent_given_other_expert": 2.563683712247051,
+      "gain_bits": 3.186252805154055e-05
+    }
+  ]
+}

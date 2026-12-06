@@ -13,7 +13,7 @@ bigger hardware.
 | Phase | Question | Status |
 |---|---|---|
 | 1 | How compressible are the weights, and how fast do they decode (CPU and GPU)? | done, see findings below |
-| 1b | Can anything beat the lossless floor? | script written, not yet run in full |
+| 1b | Can anything beat the lossless floor? | done, see findings below |
 | 2 | How predictable is routing, and how well does an expert cache work? | not started |
 | 3 | Working prototype: compressed experts + on-demand cache, bit-exact | not started |
 
@@ -433,5 +433,43 @@ Outputs: `phase1b_table.md`, `phase1b_ecsq.csv`, `phase1b_cross_expert.csv`,
 
 ### Findings
 
-Not yet run in full. Run the default command, then write the findings here,
-including negative results.
+Run on the 4090 PC (CPU only, 3 minutes): 24 expert tensors for ideas 1 and
+4, all 64 experts of layers 0, 5, 10 and 15 for idea 3. Tables are in
+`results/phase1b_table.md`.
+
+![error against size](results/phase1b_rd.png)
+
+1. **Idea 1 works, modestly.** A uniform grid with Huffman coding matches
+   NF4's weight error at 3.72 bits per weight instead of 4.0 (7% smaller), or
+   at 4.0 bits has 1.45x lower error. Counting NF4's block scales (4.13 bits
+   with double quantization, 4.5 without) the saving is 10 to 17%. zstd-19 on
+   the codes lands within 0.02 bits of Huffman.
+2. **Plain 4-bit integers with a per-row maximum are much worse** than either:
+   2.8x the error of NF4 at the same 4 bits, because the row maximum wastes
+   most of the 15 levels (the codes carry only 3.0 bits of information).
+3. **Negative: experts share nothing (idea 3).** Cosine similarity between
+   experts of a layer is 0.000 for `up_proj` and `down_proj` and at most 0.011
+   on average for `gate_proj`. The mean expert explains 1.6 to 2.6% of the
+   energy, against 1.6% expected for unrelated experts; the top 8 shared
+   components explain 13 to 16% against 12.5%. Another expert's exponent at
+   the same position lowers the entropy by 0.0001 bits or less. A base plus
+   residual scheme has nothing to work with.
+4. **Negative: context modelling gains nothing (idea 4).** The best context
+   (row and column scale together) lowers the BF16 exponent entropy by 0.013
+   of 2.57 bits (0.5%), and that estimate is biased towards overstating the
+   gain. Neighbouring weights give 0.1% or less. For NF4 and uniform-grid
+   codes every context gives under 0.1%. The order-0 bound of Phase 1 is the
+   practical limit for lossless coding.
+
+Limits:
+
+- Idea 1 is judged on relative weight error, not on model output. Whether
+  1.45x lower weight error at 4 bits improves perplexity was not measured.
+- The comparison is with NF4, not with llama.cpp's Q4_K (4.5 bits per weight,
+  two-level scales, optionally importance-weighted), which is what the Strix
+  Halo machine actually runs. Q4_K error was not measured here.
+- Entropy-coded weights have to be decoded before use, so idea 1 needs the
+  same decode-on-demand machinery as the lossless path, in an engine that can
+  be modified.
+- Idea 3 does not test similarity up to a reordering of neurons.
+- OLMoE only.
