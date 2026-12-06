@@ -12,7 +12,7 @@ bigger hardware.
 
 | Phase | Question | Status |
 |---|---|---|
-| 1 | How compressible are the weights? | done, see findings below |
+| 1 | How compressible are the weights, and how fast do they decode (CPU and GPU)? | done, see findings below |
 | 2 | How predictable is routing, and how well does an expert cache work? | not started |
 | 3 | Working prototype: compressed experts + on-demand cache, bit-exact | not started |
 
@@ -50,6 +50,8 @@ in JSON, and as a leading `# env:` comment line in CSV (read those with
 .venv/bin/python experiments/phase1_compressibility.py --quick   # 2 layers, ~1 min -> results/phase1_quick_*
 .venv/bin/python experiments/phase1_compressibility.py           # all layers       -> results/phase1_*
 .venv/bin/python experiments/phase1_compressibility.py --sample-mb 0   # codecs on every tensor (hours)
+.venv/bin/python experiments/phase1_gpu_codecs.py --quick        # GPU codecs, 3 tensors, ~10 s -> results/phase1_gpu_quick_*
+.venv/bin/python experiments/phase1_gpu_codecs.py                # GPU codecs, 12 tensors   -> results/phase1_gpu_*
 ```
 
 What it does:
@@ -68,43 +70,74 @@ What it does:
     (the DFloat11 layout)
   - `dfloat11-style huffman(exp) [computed]`: exact size of a Huffman code on
     the exponent with sign and mantissa stored raw. Size only, no speed. The
-    `dfloat11` package itself installs but cannot be imported without CuPy and
-    a CUDA GPU, so it was not run.
+    `dfloat11` package itself is measured by the GPU script.
 - **Quantized experts**: the same sampled expert tensors quantized to int8
   (per-row absmax), int4 (per-row absmax, uniform) and NF4
   (bitsandbytes-style), then compressed, to see what lossless compression adds
   on top of quantization.
 - Speeds are single-threaded CPU, in MB/s of uncompressed data, including the
-  split/merge transform. GPU speeds are recorded as empty: no GPU was
-  available.
+  split/merge transform; fastest and slowest of 5 runs are both recorded.
+  The `gpu_*` columns of `phase1_compression.csv` stay empty: GPU codecs are
+  different codecs, measured separately (next point).
+- **GPU codecs** (`phase1_gpu_codecs.py`), on 12 seeded expert tensors, each
+  timed alone with a device sync either side, 15 runs, every method ending
+  with the BF16 tensor in a preallocated VRAM buffer and checked for exact
+  equality: nvCOMP (ANS, Bitcomp, zstd, GDeflate, LZ4), the `dfloat11`
+  package's Huffman coder and CUDA kernel, CPU zstd followed by a host-to-GPU
+  copy, and a plain host-to-GPU copy of the uncompressed tensor.
 
 Outputs: `results/phase1_table.md` (all tables), `phase1_entropy.csv`,
 `phase1_compression.csv`, `phase1_expert_layers.csv`, `phase1.json`,
-`phase1_ratio.png`, `phase1_quant.png`.
+`phase1_ratio.png`, `phase1_quant.png`; `phase1_gpu_table.md`,
+`phase1_gpu_codecs.csv`, `phase1_gpu.json`, `phase1_gpu_speed.png`.
 
 ### Findings
 
-Run on a 4-core Xeon VM (AVX, no GPU), 15 GB RAM. Full tables:
-[`results/phase1_table.md`](results/phase1_table.md).
+Run on a Ryzen 7 5800X3D (16 threads), 62 GB RAM, RTX 4090 (24 GB), CUDA 13.2.
+Ratios are identical to the first run on a GPU-less cloud VM; CPU speeds are
+about 1.5 to 2x higher here. Full tables:
+[`results/phase1_table.md`](results/phase1_table.md),
+[`results/phase1_gpu_table.md`](results/phase1_gpu_table.md).
 
 ![ratio by group](results/phase1_ratio.png)
 ![on top of quantization](results/phase1_quant.png)
 
 Expert weights, BF16 (12.88 GB, 93% of the model; codecs measured on a 130 MB
-sample, entropy on all of it):
+sample, entropy on all of it). CPU, one thread; decompress is fastest and
+slowest of 5 runs:
 
 | method | ratio | size | compress MB/s | decompress MB/s |
 |---|---|---|---|---|
 | order-0 entropy bound (computed) | 1.525 | 65.6% | | |
 | Huffman on exponent, DFloat11-style (computed) | 1.509 | 66.3% | | |
-| fieldsplit + zstd-19 | 1.508 | 66.3% | 3 | 1060 |
-| bytesplit + zstd-19 | 1.496 | 66.9% | 3 | 1500 |
-| fieldsplit + zstd-3 | 1.422 | 70.3% | 294 | 850 |
-| bytesplit + zstd-3 | 1.411 | 70.9% | 296 | 1130 |
-| zstd-19, no split | 1.295 | 77.2% | 3 | 720 |
-| zstd-3, no split | 1.285 | 77.8% | 820 | 1080 |
-| bytesplit + lz4 | 1.195 | 83.7% | 506 | 1460 |
-| lz4, no split | 0.996 | 100.4% | 4900 | 6300 |
+| fieldsplit + zstd-19 | 1.508 | 66.3% | 6 | 1670 to 2330 |
+| bytesplit + zstd-19 | 1.496 | 66.9% | 6 | 1800 to 2030 |
+| fieldsplit + zstd-3 | 1.422 | 70.3% | 326 | 1170 to 1490 |
+| bytesplit + zstd-3 | 1.411 | 70.9% | 308 | 1210 to 1410 |
+| zstd-19, no split | 1.295 | 77.2% | 8 | 800 to 850 |
+| zstd-3, no split | 1.285 | 77.8% | 972 | 1220 to 1250 |
+| bytesplit + lz4 | 1.195 | 83.7% | 711 | 2100 to 2430 |
+| lz4, no split | 0.996 | 100.4% | 21100 | 22200 to 27100 |
+
+Getting an expert tensor into VRAM (12 expert tensors, 50 MB; median of 15
+runs; "ms per expert" is the time for one 12.6 MB expert at that speed):
+
+![GPU decode speed](results/phase1_gpu_speed.png)
+
+| method | compressed bytes live in | ratio | MB/s into VRAM | ms per expert |
+|---|---|---|---|---|
+| dfloat11 package (Huffman, CUDA kernel; 3 tensors) | VRAM | 1.481 | 157000 | 0.08 |
+| nvCOMP ANS, 16-bit float mode, compaction | VRAM | 1.497 | 54000 | 0.23 |
+| nvCOMP ANS, 16-bit float mode | VRAM | 1.457 | 54400 | 0.23 |
+| nvCOMP ANS, 16-bit float, 1 MiB chunks, compaction | VRAM | 1.512 | 27600 | 0.46 |
+| nvCOMP Bitcomp (u16) | VRAM | 1.323 | 29300 | 0.43 |
+| uncompressed copy from pinned RAM | RAM | 1.000 | 24800 | 0.51 |
+| nvCOMP ANS, 16-bit float mode | pinned RAM | 1.457 | 20600 | 0.61 |
+| uncompressed copy from pageable RAM | RAM | 1.000 | 17600 | 0.71 |
+| nvCOMP GDeflate | VRAM | 1.279 | 3060 | 4.1 |
+| CPU fieldsplit + zstd-19, then copy | RAM | 1.507 | 1890 | 6.6 |
+| CPU bytesplit + zstd-19, then copy | RAM | 1.496 | 1670 | 7.5 |
+| nvCOMP zstd | VRAM | 1.283 | 1440 | 8.7 |
 
 1. **About one third of the bytes can go, and no more.** All of the
    redundancy is in the exponent: 2.57 bits of entropy out of 8. The sign
@@ -121,17 +154,46 @@ sample, entropy on all of it):
 4. **Compressibility is uniform.** Expert exponent entropy is 2.55 to 2.57
    bits in every layer, and attention, embeddings and router all land between
    1.47x and 1.51x. There is no especially compressible part of the model.
-5. **Decompression is roughly 1 to 1.5 GB/s per core**, so one 12.6 MB expert
-   takes about 8 to 12 ms. A token uses 16 x 8 = 128 experts; with no cache
-   that is over a second of decompression per token on one core. Whether the
-   idea is practical therefore depends on the cache hit rate (Phase 2).
+5. **CPU decompression is roughly 2 GB/s per core** on this machine (1 to
+   1.5 GB/s on the first VM), so one 12.6 MB expert takes about 6 ms, or 7 ms
+   including the copy to the GPU. A token uses 16 x 8 = 128 experts; with no
+   cache that is about 0.9 s of decompression per token on one core.
 6. **The cache eats the savings quickly.** Compression saves about 4.2 MB per
    expert, and a decompressed expert in the cache costs 12.6 MB. If the
    compressed copies stay in memory, net savings reach zero when the cache
    holds about 34% of the experts (around 345 of 1024).
 
+7. **Decoding on the GPU is 15 to 90 times faster than on the CPU, at the
+   same ratio.** nvCOMP's ANS coder in 16-bit float mode reaches 1.50x (1.51x
+   with 1 MiB chunks, at half the speed) and delivers an expert in 0.23 ms.
+   The `dfloat11` kernel is faster still, 0.08 ms, at 1.48x. With no cache at
+   all, 128 experts per token would cost roughly 30 ms (ANS) or 10 ms
+   (dfloat11) per token, against 0.9 s on one CPU core. This is an estimate
+   from single-tensor timings, not a measured token rate. It makes the cache
+   much less critical than finding 5 suggested, and it means the cache
+   break-even in finding 6 can be approached from the other side: keep the
+   cache small.
+8. **Decoding from VRAM is faster than copying uncompressed weights from
+   RAM.** A plain copy of an expert from pinned RAM takes 0.51 ms (0.71 ms
+   from pageable RAM); ANS-decoding it from compressed bytes already in VRAM
+   takes 0.23 ms. Compressed bytes held in pinned RAM and decoded on the GPU
+   take 0.61 ms, about the same as the plain copy.
+9. **The real `dfloat11` package works** and gives 1.481x per tensor, a little
+   under the computed 1.509x because of its per-tensor lookup tables and
+   block position metadata. Its encoder is a pure-Python loop: 8.5 MB/s, so
+   about 25 minutes for all experts.
+
 Negative results:
 
+- **General-purpose codecs gain nothing from the GPU.** nvCOMP zstd (1.28x,
+  1.4 GB/s) and GDeflate (1.28x, 3 GB/s) are no faster than one CPU core
+  running zstd, and nvCOMP compresses in 64 KiB chunks at a low level, so the
+  ratio is worse. Only the entropy coders (ANS, Huffman) are fast.
+- **Field split is not slower than byte split on this machine** (it was 40%
+  slower on the first VM). The reason given for choosing byte split no longer
+  holds; on the CPU path field split is now both smaller and faster.
+- nvCOMP ANS on raw bytes gets only 1.24x; it needs the 16-bit float mode,
+  which separates the exponent, to reach 1.5x.
 - **lz4 does nothing on raw weights** (0.996x, slightly larger than the
   input) and only 1.2x with a split. It has no entropy coder, and there are no
   repeated byte sequences to match.
@@ -145,13 +207,20 @@ Negative results:
   Match finding contributes nothing, which confirms there is no structure
   beyond the exponent's skewed distribution.
 
-Not measured:
+Caveats:
 
-- **GPU compression and decompression speeds**: no GPU on this machine.
-- **The `dfloat11` package**: it needs CuPy and CUDA to import. Its ratio
-  should be the computed 1.509x.
-- Speeds are single runs on a shared VM and moved by about 30% between runs;
-  treat them as rough. Multi-threaded decompression was not tested.
+- GPU timings are per 4.2 MB tensor, one at a time. At 50 GB/s that is under
+  100 microseconds, close to kernel launch overhead, and the slowest of 15
+  runs was up to 4x slower than the median for some methods (see the table).
+  Batched decoding of several experts, and decoding while the model is also
+  using the GPU, were not measured; Phase 3 will.
+- `dfloat11` was measured on 3 tensors, the others on 12.
+- CPU speeds are best and worst of 5 runs; the spread is 10 to 30%.
+  Multi-threaded CPU decompression was not tested.
+- GPU compression speed was recorded but does not matter: compression is done
+  once, offline.
 
-Choice for Phase 3: **bytesplit + zstd-19** (0.8% larger than field split,
-about 40% faster to decode), to be revisited if a faster field merge is written.
+Choice for Phase 3 (changed from the first run, which picked bytesplit +
+zstd-19 on CPU): **nvCOMP ANS in 16-bit float mode with compaction, compressed
+experts held in VRAM**, with the `dfloat11` kernel as the alternative to try
+if decode time turns out to matter. The CPU fallback is fieldsplit + zstd-19.

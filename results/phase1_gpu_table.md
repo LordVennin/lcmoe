@@ -1,0 +1,30 @@
+# Phase 1 GPU codec results
+
+- **dfloat11**: dfloat11 0.5.0: measured on 3 tensors; its Python encoder ran at 8.41 MB/s on CPU
+- **timing**: 15 runs per tensor per method, cudaDeviceSynchronize before and after each; gpu_decompress_mb_s = median, _best / _worst = fastest / slowest run; MB of uncompressed data
+- **output**: every method writes the BF16 tensor into a preallocated VRAM buffer; round trip checked with exact integer equality
+- **ms_per_expert**: time to produce one 12.6 MB expert at the median speed (tensors were timed one at a time; batching may be faster)
+- **nvcomp**: 64 KiB chunks unless stated; compress speed is GPU compression, best run
+- **bytesplit(hi)**: high bytes through the codec, low bytes stored raw; GPU split/merge included
+- **cpu paths**: single-threaded decode, then a host->GPU copy of the plain tensor
+
+| method                                        | compressed_bytes_live_in   |   tensors |   sampled_mb |   ratio |   compressed_pct |   gpu_compress_mb_s |   gpu_decompress_mb_s |   gpu_decompress_mb_s_best |   gpu_decompress_mb_s_worst |   ms_per_expert |
+|:----------------------------------------------|:---------------------------|----------:|-------------:|--------:|-----------------:|--------------------:|----------------------:|---------------------------:|----------------------------:|----------------:|
+| dfloat11 (package, CUDA kernel)               | VRAM                       |         3 |       12.600 |   1.481 |           67.501 |             nan     |            156626.608 |                 161366.968 |                   39060.505 |           0.080 |
+| nvcomp-ans(f16)                               | VRAM                       |        12 |       50.300 |   1.457 |           68.621 |           60107.610 |             54414.063 |                  62713.797 |                   30748.282 |           0.231 |
+| nvcomp-ans(f16) compaction                    | VRAM                       |        12 |       50.300 |   1.497 |           66.821 |           57504.862 |             54017.303 |                  61643.321 |                   33177.820 |           0.233 |
+| nvcomp-ans(bytes)                             | VRAM                       |        12 |       50.300 |   1.239 |           80.712 |           46185.485 |             51163.360 |                  54749.554 |                   27033.646 |           0.246 |
+| bytesplit(hi)+nvcomp-ans                      | VRAM                       |        12 |       50.300 |   1.471 |           67.966 |           33861.807 |             31930.794 |                  34636.738 |                   12829.691 |           0.394 |
+| nvcomp-bitcomp(u16)                           | VRAM                       |        12 |       50.300 |   1.323 |           75.601 |           50974.745 |             29307.416 |                  30281.779 |                   18202.311 |           0.429 |
+| nvcomp-ans(f16) 1MiB chunks compaction        | VRAM                       |        12 |       50.300 |   1.512 |           66.123 |           22096.120 |             27592.199 |                  28421.877 |                   19809.285 |           0.456 |
+| nvcomp-ans(f16) 1MiB chunks                   | VRAM                       |        12 |       50.300 |   1.510 |           66.236 |           21421.861 |             27344.140 |                  28376.545 |                   19654.128 |           0.460 |
+| uncompressed, pinned RAM -> gpu               | RAM (uncompressed)         |        12 |       50.300 |   1.000 |          100.000 |             nan     |             24806.282 |                  24979.985 |                   22416.736 |           0.507 |
+| nvcomp-ans(f16) [host]                        | pinned RAM                 |        12 |       50.300 |   1.457 |           68.621 |             nan     |             20624.124 |                  22146.269 |                   15614.576 |           0.610 |
+| uncompressed, pageable RAM -> gpu             | RAM (uncompressed)         |        12 |       50.300 |   1.000 |          100.000 |             nan     |             17628.317 |                  18016.744 |                   15082.334 |           0.714 |
+| nvcomp-ans(f16) 1MiB chunks compaction [host] | pinned RAM                 |        12 |       50.300 |   1.512 |           66.123 |             nan     |             15634.311 |                  16010.474 |                   11667.270 |           0.805 |
+| nvcomp-lz4                                    | VRAM                       |        12 |       50.300 |   0.998 |          100.159 |            2318.358 |             15459.234 |                  16021.784 |                   10204.114 |           0.814 |
+| nvcomp-gdeflate                               | VRAM                       |        12 |       50.300 |   1.279 |           78.172 |            1345.995 |              3062.942 |                   3097.147 |                    2613.171 |           4.108 |
+| cpu fieldsplit+zstd-19 -> gpu                 | RAM                        |        12 |       50.300 |   1.507 |           66.342 |             nan     |              1893.849 |                   1913.568 |                    1824.738 |           6.644 |
+| cpu bytesplit+zstd-19 -> gpu                  | RAM                        |        12 |       50.300 |   1.496 |           66.838 |             nan     |              1674.437 |                   1688.920 |                    1591.468 |           7.515 |
+| bytesplit(hi)+nvcomp-zstd                     | VRAM                       |        12 |       50.300 |   1.437 |           69.600 |             488.349 |              1588.735 |                   1643.847 |                    1383.630 |           7.920 |
+| nvcomp-zstd                                   | VRAM                       |        12 |       50.300 |   1.283 |           77.921 |            1174.471 |              1442.832 |                   1540.896 |                    1230.270 |           8.721 |
