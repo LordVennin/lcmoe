@@ -41,6 +41,31 @@ Consequences:
 - Nothing has been run on a Strix Halo yet. Its numbers below are absent, not
   estimated.
 
+## Target model on the unified-memory machine: Qwen3.8-Flash-Next
+
+```bash
+.venv/bin/python experiments/remote_model_survey.py   # headers + ~150 MB of samples, nothing downloaded to disk
+```
+
+The owner's Strix Halo (128 GB) mainly runs Qwen3.8-Flash-Next at 4 bits. The
+survey reads the published model's headers and samples its weights; the model
+itself was not downloaded or run. Results: `results/survey_qwen38-flash-next*`.
+
+![size by format](results/survey_qwen38-flash-next.png)
+
+- 180 billion parameters, 360 GB as BF16: 48 layers of 512 experts with 10
+  active per token (expert FFN weights are 247 GB, 69%), plus a 102 GB n-gram
+  embedding table (28%) and 11 GB of everything else.
+- Its BF16 weights compress exactly like OLMoE's: 1.50x with bytesplit +
+  zstd-19, 1.51x with fieldsplit, order-0 bound 1.53x.
+- **Negative: losslessly compressed it is 241 GB, 1.9 times the machine's
+  memory.** Lossless BF16 cannot be held in memory there. The published Q8_0
+  GGUF (163 GB) does not fit either; only the 4-bit and smaller files do.
+- What remains possible is to keep only part of the model in memory: each
+  token uses 10 of 512 experts per layer (2%), and the n-gram table is read
+  by lookup. Whether the experts in actual use fit in about 100 GB is a
+  routing question (Phase 2), and has not been measured on this model.
+
 ## Setup
 
 ```bash

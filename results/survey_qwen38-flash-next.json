@@ -1,0 +1,156 @@
+{
+  "env": {
+    "timestamp_utc": "2026-12-06T16:51:04+00:00",
+    "seed": 0,
+    "git_commit": "89a5dd4d692f7ceabfd5187a7b2b982102d6610d",
+    "platform": "Linux-6.17.0-42-generic-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "cpu_model": "AMD Ryzen 7 5800X3D 8-Core Processor",
+    "cpu_cores": 16,
+    "ram_gb": 62.7,
+    "disk_free_gb": 1627.4,
+    "gpu": {
+      "name": "NVIDIA GeForce RTX 4090",
+      "vram_gb": 23.5,
+      "cuda": "13.2"
+    },
+    "libs": {
+      "numpy": "2.5.5",
+      "torch": "2.15.0",
+      "transformers": "5.26.0",
+      "safetensors": "0.8.0",
+      "zstandard": "0.26.0",
+      "lz4": "4.4.5",
+      "pandas": "3.1.2",
+      "matplotlib": "3.11.2",
+      "psutil": "7.2.2",
+      "dfloat11": "0.5.0",
+      "cupy-cuda13x": "14.2.0",
+      "nvidia-nvcomp-cu13": "6.1.0.15",
+      "bitsandbytes": null,
+      "accelerate": "1.16.0"
+    }
+  },
+  "args": {
+    "repo": "Qwen/Qwen3.8-Flash-Next",
+    "gguf_repo": "ggml-org/Qwen3.8-Flash-Next-GGUF",
+    "budget_gb": "128",
+    "samples": "3",
+    "quick": "False",
+    "seed": "0"
+  },
+  "notes": {
+    "source": "Qwen/Qwen3.8-Flash-Next: safetensors headers for parameter counts; 3 x 16 MB byte ranges per tensor group for ratios. The model was not downloaded or run",
+    "compressed_gb": "group size x the bytesplit+zstd-19 ratio measured on that group's samples; groups too small to sample are counted uncompressed",
+    "budget": "128 GB is the machine's total memory; the OS, context and working buffers also come out of it, so 'fits' here is optimistic",
+    "gguf sizes": "file sizes listed by ggml-org/Qwen3.8-Flash-Next-GGUF; not measured here",
+    "moe": "{\"num_hidden_layers\": 48, \"num_experts\": 512, \"num_experts_per_tok\": 10, \"hidden_size\": 2560, \"moe_intermediate_size\": 640}"
+  },
+  "groups": [
+    {
+      "group": "expert FFN",
+      "tensors": 98,
+      "params_b": 123.3125376,
+      "bf16_gb": 246.6250752,
+      "sampled_mb": 50.331648,
+      "ratio_bytesplit_zstd19": 1.497920954980988,
+      "ratio_fieldsplit_zstd19": 1.5088841979339427,
+      "order0_bound_ratio": 1.5263798540130697,
+      "H_exponent_bits": 2.5583341140533107,
+      "compressed_gb": 164.6449196
+    },
+    {
+      "group": "n-gram embedding table",
+      "tensors": 128,
+      "params_b": 51.20024576,
+      "bf16_gb": 102.40049152,
+      "sampled_mb": 50.331648,
+      "ratio_bytesplit_zstd19": 1.4870791881705763,
+      "ratio_fieldsplit_zstd19": 1.5094725221566245,
+      "order0_bound_ratio": 1.5273189167129106,
+      "H_exponent_bits": 2.5540321926292058,
+      "compressed_gb": 68.86014701474936
+    },
+    {
+      "group": "everything else",
+      "tensors": 1097,
+      "params_b": 3.766868643,
+      "bf16_gb": 7.533737286,
+      "sampled_mb": 50.331648,
+      "ratio_bytesplit_zstd19": 1.4871815676366085,
+      "ratio_fieldsplit_zstd19": 1.4995381317558378,
+      "order0_bound_ratio": 1.5142758309971636,
+      "H_exponent_bits": 2.634078851496223,
+      "compressed_gb": 5.065781778059841
+    },
+    {
+      "group": "token embeddings",
+      "tensors": 2,
+      "params_b": 1.2713984,
+      "bf16_gb": 2.5427968,
+      "sampled_mb": 33.554432,
+      "ratio_bytesplit_zstd19": 1.4898697355379842,
+      "ratio_fieldsplit_zstd19": 1.5052427566339914,
+      "order0_bound_ratio": 1.5166591887565748,
+      "H_exponent_bits": 2.619163866224148,
+      "compressed_gb": 1.7067242453125
+    },
+    {
+      "group": "vision",
+      "tensors": 333,
+      "params_b": 0.448931056,
+      "bf16_gb": 0.897862112,
+      "sampled_mb": 33.554432,
+      "ratio_bytesplit_zstd19": 1.6131947768431405,
+      "ratio_fieldsplit_zstd19": 1.6161931276310846,
+      "order0_bound_ratio": 1.5285831134529784,
+      "H_exponent_bits": 2.546943585300303,
+      "compressed_gb": 0.5565739022271232
+    }
+  ],
+  "formats": [
+    {
+      "format": "BF16, as published",
+      "size_gb": 359.99996291800005,
+      "fits_in_budget": false,
+      "times_budget": 2.8124997102968754
+    },
+    {
+      "format": "BF16, lossless (bytesplit+zstd-19)",
+      "size_gb": 240.8341465403488,
+      "fits_in_budget": false,
+      "times_budget": 1.881516769846475
+    },
+    {
+      "format": "GGUF Q8_0",
+      "size_gb": 162.624816992,
+      "fits_in_budget": false,
+      "times_budget": 1.27050638275
+    },
+    {
+      "format": "GGUF NVFP4",
+      "size_gb": 128.59013712,
+      "fits_in_budget": false,
+      "times_budget": 1.00461044625
+    },
+    {
+      "format": "GGUF IQ4_NL",
+      "size_gb": 102.048909152,
+      "fits_in_budget": true,
+      "times_budget": 0.79725710275
+    },
+    {
+      "format": "GGUF Q2_K",
+      "size_gb": 83.128768576,
+      "fits_in_budget": true,
+      "times_budget": 0.6494435045
+    }
+  ],
+  "config_moe": {
+    "num_hidden_layers": 48,
+    "num_experts": 512,
+    "num_experts_per_tok": 10,
+    "hidden_size": 2560,
+    "moe_intermediate_size": 640
+  }
+}
