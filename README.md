@@ -271,6 +271,38 @@ Caveats:
 - GPU compression speed was recorded but does not matter: compression is done
   once, offline.
 
+### On top of real llama.cpp quantization (GGUF)
+
+```bash
+.venv/bin/python experiments/phase1_gguf_quants.py --quick   # 1 file, ~40 MB fetched
+.venv/bin/python experiments/phase1_gguf_quants.py           # 3 files, ~490 MB fetched
+```
+
+The quantized-expert numbers above came from this repo's own quantizers. This
+checks them on the official OLMoE GGUF files, fetching only the header and a
+16 MB range from 9 expert tensors per file (not the whole files).
+
+| GGUF file | tensor type | bits per weight | code entropy | zstd-19 as stored | zstd-19, fields split | order-0 bound |
+|---|---|---|---|---|---|---|
+| Q4_K_M | Q4_K (8 of 9 sampled tensors) | 4.50 | 3.87 of 4 bits | 1.023 | 1.044 | 1.047 |
+| Q4_K_M | Q6_K (1 of 9) | 6.56 | 5.80 of 6 bits | 1.005 | 1.028 | 1.045 |
+| Q4_0 | Q4_0 | 4.50 | 3.77 of 4 bits | 1.055 | 1.098 | 1.102 |
+| Q8_0 | Q8_0 | 8.50 | 7.68 of 8 bits | 1.039 | 1.064 | 1.059 |
+
+![GGUF code histograms](results/phase1_gguf_quants.png)
+
+- **Negative: lossless compression adds 4 to 5% on Q4_K_M experts**, and
+  splitting the block fields already reaches the order-0 bound. On a 4-bit
+  model that is roughly 0.2 bits per weight. The older Q4_0 format gives 10%,
+  Q8_0 6%.
+- This confirms the earlier estimate (1.03x on NF4) with real files. The
+  16 code values are used unevenly (bell-shaped), but not unevenly enough to
+  matter.
+- Limits: OLMoE only; order-0 coding only (a coder that models dependencies
+  between codes or on the block scale could do somewhat better, untested);
+  other 4-bit formats, such as Halogen's, were not measured. The Q6_K
+  histogram has an unexplained spike at codes 0 and 1 from a single tensor.
+
 ### Memory-mapped cache of compressed experts
 
 ```bash

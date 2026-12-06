@@ -2,6 +2,8 @@ accelerate==1.16.0
 annotated-doc==0.0.7
 annotated-types==0.8.0
 anyio==4.16.0
+certifi==2026.11.20
+charset-normalizer==3.5.3
 click==8.5.1
 contourpy==1.4.0
 cuda-bindings==13.5.0
@@ -14,6 +16,7 @@ dfloat11==0.5.0
 filelock==4.3.3
 fonttools==4.69.1
 fsspec==2026.9.0
+gguf==0.19.0
 h11==0.16.0
 hf-xet==1.8.0
 httpcore2==2.18.0
@@ -59,6 +62,7 @@ pyparsing==3.3.3
 python-dateutil==4.0.0
 pyyaml==6.0.4
 regex==2026.12.2
+requests==2.34.2
 rich==15.0.0
 safetensors==0.8.0
 setuptools==78.1.0
@@ -76,4 +80,5 @@ typer==0.29.3
 typing-extensions==4.16.0
 typing-inspection==0.4.5
 tzdata==2026.6
+urllib3==2.8.0
 zstandard==0.26.0
