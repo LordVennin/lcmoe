@@ -21,7 +21,7 @@ meaningful memory without changing model outputs, and what it costs in speed.
 |---|---|
 | Repo scaffold, pinned requirements, README | done |
 | Phase 1: compressibility (CPU) | done, results in `results/phase1_*` |
-| Phase 1: GPU codec speeds, real `dfloat11` run | **not done** (no GPU was available) |
+| Phase 1: re-run on the 4090 PC, GPU codec speeds, real `dfloat11` run | done, results in `results/phase1_gpu_*` |
 | Phase 2: routing traces and cache simulation | **not started** |
 | Phase 3: working prototype and benchmarks | **not started** |
 
@@ -114,7 +114,9 @@ and RAM, and confirm with the owner before downloading.
 
 ## Decisions already made
 
-- **Codec for Phase 3: `bytesplit+zstd-19`.** It is 0.8% larger than
+- **Superseded, see the README's Phase 1 "Choice for Phase 3"**: on the 4090,
+  nvCOMP ANS (16-bit float mode) decoding in VRAM is the proposed codec, pending
+  the owner's agreement. The original decision was: `bytesplit+zstd-19`. It is 0.8% larger than
   `fieldsplit+zstd-19` but about 40% faster to decode on CPU, and compression
   happens once offline so level 19's slow compression does not matter.
   Revisit if GPU decoding changes the picture (a GPU codec such as nvCOMP ANS
