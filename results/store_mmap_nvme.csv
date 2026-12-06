@@ -1,0 +1,8 @@
+# env: {"timestamp_utc": "2026-12-06T16:08:25+00:00", "seed": 0, "git_commit": "3c63365c18eea6c2c1483b95be0e9125b7d85600", "platform": "Linux-6.17.0-42-generic-x86_64-with-glibc2.39", "python": "3.12.3", "cpu_model": "AMD Ryzen 7 5800X3D 8-Core Processor", "cpu_cores": 16, "ram_gb": 62.7, "disk_free_gb": 1598.4, "gpu": {"name": "NVIDIA GeForce RTX 4090", "vram_gb": 23.5, "cuda": "13.2"}, "libs": {"numpy": "2.5.5", "torch": "2.15.0", "transformers": "5.26.0", "safetensors": "0.8.0", "zstandard": "0.26.0", "lz4": "4.4.5", "pandas": "3.1.2", "matplotlib": "3.11.2", "psutil": "7.2.2", "dfloat11": "0.5.0", "cupy-cuda13x": "14.2.0", "nvidia-nvcomp-cu13": "6.1.0.15", "bitsandbytes": null, "accelerate": "1.16.0"}}
+source,page_cache,experts,bytes_per_expert_mb,ms_per_expert_median,ms_per_expert_p90,ms_per_expert_min,ms_per_expert_max,mb_s_into_vram
+zstd store (CPU decode),warm,48,8.417272291666666,1.9956450000790937,2.0976352998332004,1.8929260004370008,2.135722999810241,6305.185541266758
+zstd store (CPU decode),cold,48,8.417272291666666,10.611109499677696,12.682934700387705,7.1796889997131075,14.957370000047376,1185.8243476219143
+ans store (GPU decode),warm,48,8.410990916666666,0.8074000002125103,0.8892382998965331,0.7827800000086427,1.0470369998074602,15584.483523269924
+ans store (GPU decode),cold,48,8.410990916666666,5.413641500126687,10.291402699476748,5.151004999788711,15.38340499973856,2324.2972405368073
+uncompressed safetensors,warm,48,12.582912,0.6778565002605319,0.7849820001865737,0.6408320004993584,0.933878000068944,18562.796100891264
+uncompressed safetensors,cold,48,12.582912,7.750557000235858,8.166375999553566,6.033214000126463,9.078554999177868,1623.4848669091896

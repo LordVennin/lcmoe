@@ -1,0 +1,190 @@
+{
+  "env": {
+    "timestamp_utc": "2026-12-06T15:54:43+00:00",
+    "seed": 0,
+    "git_commit": "3c63365c18eea6c2c1483b95be0e9125b7d85600",
+    "platform": "Linux-6.17.0-42-generic-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "cpu_model": "AMD Ryzen 7 5800X3D 8-Core Processor",
+    "cpu_cores": 16,
+    "ram_gb": 62.7,
+    "disk_free_gb": 1614.4,
+    "gpu": {
+      "name": "NVIDIA GeForce RTX 4090",
+      "vram_gb": 23.5,
+      "cuda": "13.2"
+    },
+    "libs": {
+      "numpy": "2.5.5",
+      "torch": "2.15.0",
+      "transformers": "5.26.0",
+      "safetensors": "0.8.0",
+      "zstandard": "0.26.0",
+      "lz4": "4.4.5",
+      "pandas": "3.1.2",
+      "matplotlib": "3.11.2",
+      "psutil": "7.2.2",
+      "dfloat11": "0.5.0",
+      "cupy-cuda13x": "14.2.0",
+      "nvidia-nvcomp-cu13": "6.1.0.15",
+      "bitsandbytes": null,
+      "accelerate": "1.16.0"
+    }
+  },
+  "args": {
+    "model_dir": "/mnt/33e78872-df73-4175-8bbe-3cc652b3d15b/compressiontest/lcmoe/models/OLMoE-1B-7B-0924",
+    "cache_root": "/mnt/33e78872-df73-4175-8bbe-3cc652b3d15b/compressiontest/lcmoe/cache",
+    "tag": "",
+    "n_experts": "48",
+    "threads": "8",
+    "reps": "7",
+    "quick": "True",
+    "seed": "0"
+  },
+  "experts": [
+    [
+      0,
+      62
+    ],
+    [
+      4,
+      34
+    ],
+    [
+      8,
+      0
+    ],
+    [
+      8,
+      60
+    ],
+    [
+      10,
+      55
+    ],
+    [
+      11,
+      41
+    ],
+    [
+      13,
+      1
+    ],
+    [
+      14,
+      7
+    ]
+  ],
+  "notes": {
+    "cache drive": "/dev/sdd1 ext4 (WDC WD2003FZEX-0, spinning disk)",
+    "fetch": "one expert = 3 tensors, 12.6 MB; timed from request to all three in VRAM, device sync either side; checked for exact equality",
+    "cold": "file pages evicted with posix_fadvise(DONTNEED) once, then each expert timed on its first touch (one run each); readahead may have pre-loaded part of a neighbour",
+    "warm": "median of 3 runs per expert; table shows median and 90th percentile across experts",
+    "zstd store": "decoded on 8 CPU threads into pinned RAM, then copied to the GPU",
+    "ans store": "compressed bytes copied from the page cache to the GPU, decoded there by nvCOMP",
+    "memory": "RssFile is page cache mapped into the process (reclaimable by the kernel); RssAnon is the process's own memory"
+  },
+  "builds": [
+    {
+      "backend": "zstd",
+      "params": "{\"level\": 19, \"chunk_kib\": 256}",
+      "tensors": 24,
+      "raw_gb": 0.100663296,
+      "compressed_gb": 0.067307276,
+      "ratio": 1.495578219507799,
+      "build_seconds": 2.3,
+      "index_kb": 8.982
+    },
+    {
+      "backend": "ans",
+      "params": "{\"chunk_kib\": 64, \"compaction\": 1}",
+      "tensors": 24,
+      "raw_gb": 0.100663296,
+      "compressed_gb": 0.067270226,
+      "ratio": 1.4964019297333713,
+      "build_seconds": 0.2,
+      "index_kb": 2.795
+    }
+  ],
+  "fetch": [
+    {
+      "source": "zstd store (CPU decode)",
+      "page_cache": "warm",
+      "experts": 8,
+      "bytes_per_expert_mb": 8.4134095,
+      "ms_per_expert_median": 2.4054384998635214,
+      "ms_per_expert_p90": 2.7510816996255016,
+      "ms_per_expert_min": 1.9566900000427268,
+      "ms_per_expert_max": 2.786528999422444,
+      "mb_s_into_vram": 5231.0262767948225
+    },
+    {
+      "source": "zstd store (CPU decode)",
+      "page_cache": "cold",
+      "experts": 8,
+      "bytes_per_expert_mb": 8.4134095,
+      "ms_per_expert_median": 18.541904999892722,
+      "ms_per_expert_p90": 76.13551850008659,
+      "ms_per_expert_min": 2.9967629998282064,
+      "ms_per_expert_max": 143.90309600003093,
+      "mb_s_into_vram": 678.6202388628785
+    },
+    {
+      "source": "ans store (GPU decode)",
+      "page_cache": "warm",
+      "experts": 8,
+      "bytes_per_expert_mb": 8.40877825,
+      "ms_per_expert_median": 0.8562030002394749,
+      "ms_per_expert_p90": 0.9208447998389602,
+      "ms_per_expert_min": 0.8382080004594172,
+      "ms_per_expert_max": 1.0549830003583338,
+      "mb_s_into_vram": 14696.178355460836
+    },
+    {
+      "source": "ans store (GPU decode)",
+      "page_cache": "cold",
+      "experts": 8,
+      "bytes_per_expert_mb": 8.40877825,
+      "ms_per_expert_median": 48.23897799997212,
+      "ms_per_expert_p90": 63.58522739965338,
+      "ms_per_expert_min": 1.0953119999612682,
+      "ms_per_expert_max": 78.89865699962684,
+      "mb_s_into_vram": 260.84532719593005
+    },
+    {
+      "source": "uncompressed safetensors",
+      "page_cache": "warm",
+      "experts": 8,
+      "bytes_per_expert_mb": 12.582912,
+      "ms_per_expert_median": 0.8398189997933514,
+      "ms_per_expert_p90": 0.9759919001226081,
+      "ms_per_expert_min": 0.6986819998928695,
+      "ms_per_expert_max": 1.1600799998632283,
+      "mb_s_into_vram": 14982.885601654873
+    },
+    {
+      "source": "uncompressed safetensors",
+      "page_cache": "cold",
+      "experts": 8,
+      "bytes_per_expert_mb": 12.582912,
+      "ms_per_expert_median": 153.07904649989723,
+      "ms_per_expert_p90": 221.4440480996927,
+      "ms_per_expert_min": 102.87734600024123,
+      "ms_per_expert_max": 336.21162199960963,
+      "mb_s_into_vram": 82.19878740888582
+    }
+  ],
+  "memory": {
+    "before_touch_mb": {
+      "RssAnon": 468.4,
+      "RssFile": 623.8,
+      "RssShmem": 24.0
+    },
+    "after_touching_whole_zstd_store_mb": {
+      "RssAnon": 468.4,
+      "RssFile": 623.8,
+      "RssShmem": 24.0
+    },
+    "zstd_store_mb": 67.3
+  }
+}

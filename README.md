@@ -271,6 +271,53 @@ Caveats:
 - GPU compression speed was recorded but does not matter: compression is done
   once, offline.
 
+### Memory-mapped cache of compressed experts
+
+```bash
+.venv/bin/python experiments/store_mmap.py --quick                    # 8 experts, ~1 min
+.venv/bin/python experiments/store_mmap.py --tag hdd                  # full cache in ./cache (gitignored, 17 GB)
+.venv/bin/python experiments/store_mmap.py --tag nvme --cache-root /path/on/ssd
+```
+
+`lcmoe/store.py` compresses every expert once into a cache directory
+(`data.bin` plus a small `index.json` of offsets, found again by a fingerprint
+of the source files) and reads it back through a memory map. The compressed
+bytes then sit in the OS page cache rather than in the process: the kernel can
+drop them under memory pressure and re-read them from disk. Two formats:
+`zstd` (portable, CPU decode) and `ans` (nvCOMP, CUDA only).
+
+Whole model: 12.88 GB of experts become 8.62 GB (zstd, 1.495x; built in 5
+minutes on 16 threads) or 8.61 GB (ANS, 1.496x; built in 10 seconds on the
+GPU). The index is 1.2 MB and 0.3 MB.
+
+Time to fetch one expert (12.6 MB) from the mapped file into VRAM, 48 experts,
+median (90th percentile):
+
+| source | warm (in page cache) | cold, NVMe SSD | cold, spinning disk |
+|---|---|---|---|
+| zstd cache, decode on 8 CPU threads, copy to GPU | 2.0 ms (2.1) | 10.6 ms (12.7) | 277 ms (527) |
+| ANS cache, copy compressed to GPU, decode there | 0.8 ms (0.9) | 5.4 ms (10.3) | 146 ms (156) |
+| uncompressed safetensors, copy to GPU | 0.7 ms (0.7) | 7.8 ms (8.2) | 145 ms (170) |
+
+![fetch from mmap, NVMe](results/store_mmap_nvme.png)
+
+- **It works on the NVIDIA machine.** Warm, the ANS cache delivers an expert
+  in 0.8 ms, about the same as copying uncompressed weights (0.7 ms), while
+  holding a third less memory. The portable zstd path takes 2.0 ms.
+- **Cold from an SSD, the ANS cache is faster than uncompressed weights**
+  (5.4 against 7.8 ms), because there is a third less to read. The zstd path
+  is slower cold (10.6 ms); the cause was not investigated.
+- **Negative: a spinning disk is unusable cold**, 150 to 280 ms per expert
+  for every source. The cache belongs on an SSD, or the machine needs enough
+  RAM to keep it in the page cache.
+- **Negative: warm, compression buys no speed here.** Uncompressed weights
+  in the page cache are as fast or faster. The gain is memory only: 4.3 GB
+  less page cache for this model, and for a model larger than RAM, the
+  difference between fitting in the page cache and reading from disk.
+- The process's own memory (RssAnon) stayed at 490 MB with the whole cache
+  mapped. A cold run evicts the file once and times each expert's first
+  touch, a single run each, so cold numbers are rougher than warm ones.
+
 Choice for Phase 3 (changed twice: the first run picked bytesplit + zstd-19
 on one CPU thread, the GPU run picked nvCOMP ANS): two backends behind one
 interface.
@@ -284,3 +331,7 @@ interface.
 
 The two use different stored formats, so a model is compressed once per
 backend.
+
+Both are read from a memory-mapped cache file (previous section) instead of
+being held in process memory or permanently in VRAM. On the 4090 this leaves
+VRAM for the non-expert weights and the cache of decoded experts.
