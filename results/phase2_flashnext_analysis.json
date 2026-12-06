@@ -1,0 +1,667 @@
+{
+  "env": {
+    "timestamp_utc": "2026-12-06T20:47:05+00:00",
+    "seed": 0,
+    "git_commit": "583d3c2b36efad5dedf0569b29fcc2ba189a8e11",
+    "platform": "Linux-6.17.0-42-generic-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "cpu_model": "AMD Ryzen 7 5800X3D 8-Core Processor",
+    "cpu_cores": 16,
+    "ram_gb": 62.7,
+    "disk_free_gb": 1627.2,
+    "gpu": {
+      "name": "NVIDIA GeForce RTX 4090",
+      "vram_gb": 23.5,
+      "cuda": "13.2"
+    },
+    "libs": {
+      "numpy": "2.5.5",
+      "torch": "2.15.0",
+      "transformers": "5.26.0",
+      "safetensors": "0.8.0",
+      "zstandard": "0.26.0",
+      "lz4": "4.4.5",
+      "pandas": "3.1.2",
+      "matplotlib": "3.11.2",
+      "psutil": "7.2.2",
+      "dfloat11": "0.5.0",
+      "cupy-cuda13x": "14.2.0",
+      "nvidia-nvcomp-cu13": "6.1.0.15",
+      "bitsandbytes": null,
+      "accelerate": "1.16.0"
+    }
+  },
+  "args": {
+    "quick": "False",
+    "tag": "flashnext",
+    "model_name": "Qwen3.8-Flash-Next (Q4)",
+    "expert_mb": "9.83",
+    "workers": "12",
+    "seed": "0"
+  },
+  "notes": {
+    "traces": "61844 tokens, 300 prompts, 48 layers x 512 experts, 10 per token; test half: 31442 tokens",
+    "cache unit": "one expert of one layer (9.83 MB as BF16); 24576 in total",
+    "request order": "token by token, layer by layer, as in generation with batch size 1; prompts in a seeded mixed order; the cache is not cleared between prompts",
+    "break-even": "with all experts compressed at 1.495x and k decompressed copies cached, memory equals the uncompressed model at k = 8137 (33% of experts)",
+    "ms_per_token": "not estimated for this model",
+    "LFU": "counts every use so far, including while not cached",
+    "Belady": "evicts the expert needed furthest in the future; not realisable, shown as the upper bound",
+    "fixed hot set": "the k most used experts on the train half, never changed",
+    "reuse baseline": "the same measurement after shuffling tokens across prompts"
+  },
+  "breakeven_experts": 8137,
+  "usage": [
+    {
+      "category": "all",
+      "tokens": 61844,
+      "share_top8_per_layer": 0.10020778086799043,
+      "share_top16_per_layer": 0.1606613347023694,
+      "share_top32_per_layer": 0.2531542402388806,
+      "uniform_top8": 0.015625,
+      "uniform_top16": 0.03125,
+      "uniform_top32": 0.0625,
+      "effective_experts_per_layer": 325.07562888342835,
+      "experts_never_used": 125,
+      "experts_used": 24451,
+      "experts_for_50pct_of_uses": 4514,
+      "experts_for_80pct_of_uses": 10745,
+      "experts_for_90pct_of_uses": 14262,
+      "experts_for_95pct_of_uses": 16914,
+      "experts_for_99pct_of_uses": 20708
+    },
+    {
+      "category": "code",
+      "tokens": 13690,
+      "share_top8_per_layer": 0.21264837472607742,
+      "share_top16_per_layer": 0.3152154857560263,
+      "share_top32_per_layer": 0.4498257548088629,
+      "uniform_top8": 0.015625,
+      "uniform_top16": 0.03125,
+      "uniform_top32": 0.0625,
+      "effective_experts_per_layer": 190.54025009720408,
+      "experts_never_used": 956,
+      "experts_used": 23620,
+      "experts_for_50pct_of_uses": 1909,
+      "experts_for_80pct_of_uses": 6476,
+      "experts_for_90pct_of_uses": 9844,
+      "experts_for_95pct_of_uses": 12740,
+      "experts_for_99pct_of_uses": 17659
+    },
+    {
+      "category": "math",
+      "tokens": 13432,
+      "share_top8_per_layer": 0.20031858000794123,
+      "share_top16_per_layer": 0.3051169781119714,
+      "share_top32_per_layer": 0.44126479675402025,
+      "uniform_top8": 0.015625,
+      "uniform_top16": 0.03125,
+      "uniform_top32": 0.0625,
+      "effective_experts_per_layer": 185.67573404332197,
+      "experts_never_used": 1529,
+      "experts_used": 23047,
+      "experts_for_50pct_of_uses": 1969,
+      "experts_for_80pct_of_uses": 6242,
+      "experts_for_90pct_of_uses": 9325,
+      "experts_for_95pct_of_uses": 12009,
+      "experts_for_99pct_of_uses": 16788
+    },
+    {
+      "category": "prose",
+      "tokens": 19109,
+      "share_top8_per_layer": 0.1501491443822283,
+      "share_top16_per_layer": 0.23428009489420343,
+      "share_top32_per_layer": 0.3570808693983638,
+      "uniform_top8": 0.015625,
+      "uniform_top16": 0.03125,
+      "uniform_top32": 0.0625,
+      "effective_experts_per_layer": 222.8909974121173,
+      "experts_never_used": 1058,
+      "experts_used": 23518,
+      "experts_for_50pct_of_uses": 2752,
+      "experts_for_80pct_of_uses": 7170,
+      "experts_for_90pct_of_uses": 10065,
+      "experts_for_95pct_of_uses": 12614,
+      "experts_for_99pct_of_uses": 17258
+    },
+    {
+      "category": "chat",
+      "tokens": 15613,
+      "share_top8_per_layer": 0.11010989773479367,
+      "share_top16_per_layer": 0.17996501313008392,
+      "share_top32_per_layer": 0.2908161468007429,
+      "uniform_top8": 0.015625,
+      "uniform_top16": 0.03125,
+      "uniform_top32": 0.0625,
+      "effective_experts_per_layer": 264.1785752741057,
+      "experts_never_used": 845,
+      "experts_used": 23731,
+      "experts_for_50pct_of_uses": 3493,
+      "experts_for_80pct_of_uses": 8227,
+      "experts_for_90pct_of_uses": 11227,
+      "experts_for_95pct_of_uses": 13826,
+      "experts_for_99pct_of_uses": 18246
+    }
+  ],
+  "reuse_by_window": [
+    {
+      "window_tokens": 1,
+      "reused_share": 0.3575799772515893,
+      "shuffled_baseline": 0.043724768135386206
+    },
+    {
+      "window_tokens": 4,
+      "reused_share": 0.537772181754311,
+      "shuffled_baseline": 0.15485850612943372
+    },
+    {
+      "window_tokens": 16,
+      "reused_share": 0.7313455020387968,
+      "shuffled_baseline": 0.43466484919190407
+    },
+    {
+      "window_tokens": 64,
+      "reused_share": 0.8938691206276417,
+      "shuffled_baseline": 0.8052315699557463
+    }
+  ],
+  "predict_mean": {
+    "recall_predicted_10": 0.39318758249282837,
+    "recall_most_used_10": 0.11663515865802765,
+    "chance_10": 0.01953125,
+    "recall_predicted_20": 0.5573830604553223,
+    "recall_most_used_20": 0.18448998034000397,
+    "chance_20": 0.0390625,
+    "recall_predicted_40": 0.715674877166748,
+    "recall_most_used_40": 0.28772032260894775,
+    "chance_40": 0.078125
+  },
+  "lru_hit_rate_at_breakeven_by_category": {
+    "code": 0.8834061853731905,
+    "math": 0.8816386904761905,
+    "prose": 0.9175418910831837,
+    "chat": 0.9141245950857233
+  },
+  "cache": [
+    {
+      "policy": "Belady",
+      "cache_experts": 480,
+      "cache_pct_of_experts": 1.953125,
+      "cache_gb": 4.7184,
+      "hit_rate": 0.535331390602803,
+      "misses_per_token": 223.04093251065456,
+      "total_expert_memory_gb": 166.31176454849498,
+      "saved_vs_uncompressed_gb": 75.27031545150504
+    },
+    {
+      "policy": "Belady",
+      "cache_experts": 1228,
+      "cache_pct_of_experts": 4.996744791666667,
+      "cache_gb": 12.07124,
+      "hit_rate": 0.7009840871021775,
+      "misses_per_token": 143.5276381909548,
+      "total_expert_memory_gb": 173.66460454849496,
+      "saved_vs_uncompressed_gb": 67.91747545150506
+    },
+    {
+      "policy": "Belady",
+      "cache_experts": 2457,
+      "cache_pct_of_experts": 9.99755859375,
+      "cache_gb": 24.15231,
+      "hit_rate": 0.811807720034773,
+      "misses_per_token": 90.33229438330898,
+      "total_expert_memory_gb": 185.74567454849497,
+      "saved_vs_uncompressed_gb": 55.836405451505044
+    },
+    {
+      "policy": "Belady",
+      "cache_experts": 3686,
+      "cache_pct_of_experts": 14.998372395833334,
+      "cache_gb": 36.23338,
+      "hit_rate": 0.8682398675868795,
+      "misses_per_token": 63.24486355829782,
+      "total_expert_memory_gb": 197.82674454849496,
+      "saved_vs_uncompressed_gb": 43.75533545150506
+    },
+    {
+      "policy": "Belady",
+      "cache_experts": 4915,
+      "cache_pct_of_experts": 19.999186197916668,
+      "cache_gb": 48.314449999999994,
+      "hit_rate": 0.9017279170112165,
+      "misses_per_token": 47.1705998346161,
+      "total_expert_memory_gb": 209.90781454849497,
+      "saved_vs_uncompressed_gb": 31.67426545150505
+    },
+    {
+      "policy": "Belady",
+      "cache_experts": 6144,
+      "cache_pct_of_experts": 25.0,
+      "cache_gb": 60.395520000000005,
+      "hit_rate": 0.9237563079108623,
+      "misses_per_token": 36.596972202786105,
+      "total_expert_memory_gb": 221.98888454849498,
+      "saved_vs_uncompressed_gb": 19.59319545150504
+    },
+    {
+      "policy": "Belady",
+      "cache_experts": 8137,
+      "cache_pct_of_experts": 33.109537760416664,
+      "cache_gb": 79.98671,
+      "hit_rate": 0.946620894557174,
+      "misses_per_token": 25.62197061255647,
+      "total_expert_memory_gb": 241.58007454849496,
+      "saved_vs_uncompressed_gb": 0.002005451505056044
+    },
+    {
+      "policy": "Belady",
+      "cache_experts": 9830,
+      "cache_pct_of_experts": 39.998372395833336,
+      "cache_gb": 96.62889999999999,
+      "hit_rate": 0.9610751542522741,
+      "misses_per_token": 18.683925958908443,
+      "total_expert_memory_gb": 258.222264548495,
+      "saved_vs_uncompressed_gb": -16.64018454849497
+    },
+    {
+      "policy": "Belady",
+      "cache_experts": 12288,
+      "cache_pct_of_experts": 50.0,
+      "cache_gb": 120.79104000000001,
+      "hit_rate": 0.9752221020715391,
+      "misses_per_token": 11.893391005661211,
+      "total_expert_memory_gb": 282.384404548495,
+      "saved_vs_uncompressed_gb": -40.802324548494994
+    },
+    {
+      "policy": "Belady",
+      "cache_experts": 14745,
+      "cache_pct_of_experts": 59.99755859375,
+      "cache_gb": 144.94335,
+      "hit_rate": 0.9845097719610711,
+      "misses_per_token": 7.43530945868585,
+      "total_expert_memory_gb": 306.53671454849496,
+      "saved_vs_uncompressed_gb": -64.95463454849494
+    },
+    {
+      "policy": "Belady",
+      "cache_experts": 18432,
+      "cache_pct_of_experts": 75.0,
+      "cache_gb": 181.18656,
+      "hit_rate": 0.9933535027457965,
+      "misses_per_token": 3.19031868201769,
+      "total_expert_memory_gb": 342.77992454849493,
+      "saved_vs_uncompressed_gb": -101.19784454849491
+    },
+    {
+      "policy": "Belady",
+      "cache_experts": 22118,
+      "cache_pct_of_experts": 89.99837239583333,
+      "cache_gb": 217.41994,
+      "hit_rate": 0.9977314049148697,
+      "misses_per_token": 1.0889256408625592,
+      "total_expert_memory_gb": 379.01330454849494,
+      "saved_vs_uncompressed_gb": -137.43122454849492
+    },
+    {
+      "policy": "LFU",
+      "cache_experts": 480,
+      "cache_pct_of_experts": 1.953125,
+      "cache_gb": 4.7184,
+      "hit_rate": 0.11953067022878104,
+      "misses_per_token": 422.62527829018507,
+      "total_expert_memory_gb": 166.31176454849498,
+      "saved_vs_uncompressed_gb": 75.27031545150504
+    },
+    {
+      "policy": "LFU",
+      "cache_experts": 1228,
+      "cache_pct_of_experts": 4.996744791666667,
+      "cache_gb": 12.07124,
+      "hit_rate": 0.22226122702118187,
+      "misses_per_token": 373.3146110298327,
+      "total_expert_memory_gb": 173.66460454849496,
+      "saved_vs_uncompressed_gb": 67.91747545150506
+    },
+    {
+      "policy": "LFU",
+      "cache_experts": 2457,
+      "cache_pct_of_experts": 9.99755859375,
+      "cache_gb": 24.15231,
+      "hit_rate": 0.34551064923774993,
+      "misses_per_token": 314.15488836588,
+      "total_expert_memory_gb": 185.74567454849497,
+      "saved_vs_uncompressed_gb": 55.836405451505044
+    },
+    {
+      "policy": "LFU",
+      "cache_experts": 3686,
+      "cache_pct_of_experts": 14.998372395833334,
+      "cache_gb": 36.23338,
+      "hit_rate": 0.4438392516379365,
+      "misses_per_token": 266.9571592137904,
+      "total_expert_memory_gb": 197.82674454849496,
+      "saved_vs_uncompressed_gb": 43.75533545150506
+    },
+    {
+      "policy": "LFU",
+      "cache_experts": 4915,
+      "cache_pct_of_experts": 19.999186197916668,
+      "cache_gb": 48.314449999999994,
+      "hit_rate": 0.5270982417361066,
+      "misses_per_token": 226.99284396666883,
+      "total_expert_memory_gb": 209.90781454849497,
+      "saved_vs_uncompressed_gb": 31.67426545150505
+    },
+    {
+      "policy": "LFU",
+      "cache_experts": 6144,
+      "cache_pct_of_experts": 25.0,
+      "cache_gb": 60.395520000000005,
+      "hit_rate": 0.5994106211436931,
+      "misses_per_token": 192.2829018510273,
+      "total_expert_memory_gb": 221.98888454849498,
+      "saved_vs_uncompressed_gb": 19.59319545150504
+    },
+    {
+      "policy": "LFU",
+      "cache_experts": 8137,
+      "cache_pct_of_experts": 33.109537760416664,
+      "cache_gb": 79.98671,
+      "hit_rate": 0.6986925662065602,
+      "misses_per_token": 144.62756822085112,
+      "total_expert_memory_gb": 241.58007454849496,
+      "saved_vs_uncompressed_gb": 0.002005451505056044
+    },
+    {
+      "policy": "LFU",
+      "cache_experts": 9830,
+      "cache_pct_of_experts": 39.998372395833336,
+      "cache_gb": 96.62889999999999,
+      "hit_rate": 0.7685104716621081,
+      "misses_per_token": 111.11497360218813,
+      "total_expert_memory_gb": 258.222264548495,
+      "saved_vs_uncompressed_gb": -16.64018454849497
+    },
+    {
+      "policy": "LFU",
+      "cache_experts": 12288,
+      "cache_pct_of_experts": 50.0,
+      "cache_gb": 120.79104000000001,
+      "hit_rate": 0.8504972780569514,
+      "misses_per_token": 71.76130653266333,
+      "total_expert_memory_gb": 282.384404548495,
+      "saved_vs_uncompressed_gb": -40.802324548494994
+    },
+    {
+      "policy": "LFU",
+      "cache_experts": 14745,
+      "cache_pct_of_experts": 59.99755859375,
+      "cache_gb": 144.94335,
+      "hit_rate": 0.912009811716812,
+      "misses_per_token": 42.23529037593026,
+      "total_expert_memory_gb": 306.53671454849496,
+      "saved_vs_uncompressed_gb": -64.95463454849494
+    },
+    {
+      "policy": "LFU",
+      "cache_experts": 18432,
+      "cache_pct_of_experts": 75.0,
+      "cache_gb": 181.18656,
+      "hit_rate": 0.9706915378580667,
+      "misses_per_token": 14.068061828127973,
+      "total_expert_memory_gb": 342.77992454849493,
+      "saved_vs_uncompressed_gb": -101.19784454849491
+    },
+    {
+      "policy": "LFU",
+      "cache_experts": 22118,
+      "cache_pct_of_experts": 89.99837239583333,
+      "cache_gb": 217.41994,
+      "hit_rate": 0.9955115106121324,
+      "misses_per_token": 2.1544749061764534,
+      "total_expert_memory_gb": 379.01330454849494,
+      "saved_vs_uncompressed_gb": -137.43122454849492
+    },
+    {
+      "policy": "LRU",
+      "cache_experts": 480,
+      "cache_pct_of_experts": 1.953125,
+      "cache_gb": 4.7184,
+      "hit_rate": 0.2500543991052308,
+      "misses_per_token": 359.9738884294892,
+      "total_expert_memory_gb": 166.31176454849498,
+      "saved_vs_uncompressed_gb": 75.27031545150504
+    },
+    {
+      "policy": "LRU",
+      "cache_experts": 1228,
+      "cache_pct_of_experts": 4.996744791666667,
+      "cache_gb": 12.07124,
+      "hit_rate": 0.5015615392362657,
+      "misses_per_token": 239.25046116659246,
+      "total_expert_memory_gb": 173.66460454849496,
+      "saved_vs_uncompressed_gb": 67.91747545150506
+    },
+    {
+      "policy": "LRU",
+      "cache_experts": 2457,
+      "cache_pct_of_experts": 9.99755859375,
+      "cache_gb": 24.15231,
+      "hit_rate": 0.6470426367067404,
+      "misses_per_token": 169.41953438076462,
+      "total_expert_memory_gb": 185.74567454849497,
+      "saved_vs_uncompressed_gb": 55.836405451505044
+    },
+    {
+      "policy": "LRU",
+      "cache_experts": 3686,
+      "cache_pct_of_experts": 14.998372395833334,
+      "cache_gb": 36.23338,
+      "hit_rate": 0.7403170255284863,
+      "misses_per_token": 124.64782774632656,
+      "total_expert_memory_gb": 197.82674454849496,
+      "saved_vs_uncompressed_gb": 43.75533545150506
+    },
+    {
+      "policy": "LRU",
+      "cache_experts": 4915,
+      "cache_pct_of_experts": 19.999186197916668,
+      "cache_gb": 48.314449999999994,
+      "hit_rate": 0.8030836540296419,
+      "misses_per_token": 94.5198460657719,
+      "total_expert_memory_gb": 209.90781454849497,
+      "saved_vs_uncompressed_gb": 31.67426545150505
+    },
+    {
+      "policy": "LRU",
+      "cache_experts": 6144,
+      "cache_pct_of_experts": 25.0,
+      "cache_gb": 60.395520000000005,
+      "hit_rate": 0.8479211723172826,
+      "misses_per_token": 72.99783728770436,
+      "total_expert_memory_gb": 221.98888454849498,
+      "saved_vs_uncompressed_gb": 19.59319545150504
+    },
+    {
+      "policy": "LRU",
+      "cache_experts": 8137,
+      "cache_pct_of_experts": 33.109537760416664,
+      "cache_gb": 79.98671,
+      "hit_rate": 0.8935527452664165,
+      "misses_per_token": 51.09468227212009,
+      "total_expert_memory_gb": 241.58007454849496,
+      "saved_vs_uncompressed_gb": 0.002005451505056044
+    },
+    {
+      "policy": "LRU",
+      "cache_experts": 9830,
+      "cache_pct_of_experts": 39.998372395833336,
+      "cache_gb": 96.62889999999999,
+      "hit_rate": 0.9162597666603057,
+      "misses_per_token": 40.195312003053246,
+      "total_expert_memory_gb": 258.222264548495,
+      "saved_vs_uncompressed_gb": -16.64018454849497
+    },
+    {
+      "policy": "LRU",
+      "cache_experts": 12288,
+      "cache_pct_of_experts": 50.0,
+      "cache_gb": 120.79104000000001,
+      "hit_rate": 0.9405529095901448,
+      "misses_per_token": 28.53460339673049,
+      "total_expert_memory_gb": 282.384404548495,
+      "saved_vs_uncompressed_gb": -40.802324548494994
+    },
+    {
+      "policy": "LRU",
+      "cache_experts": 14745,
+      "cache_pct_of_experts": 59.99755859375,
+      "cache_gb": 144.94335,
+      "hit_rate": 0.9594661731654051,
+      "misses_per_token": 19.456236880605573,
+      "total_expert_memory_gb": 306.53671454849496,
+      "saved_vs_uncompressed_gb": -64.95463454849494
+    },
+    {
+      "policy": "LRU",
+      "cache_experts": 18432,
+      "cache_pct_of_experts": 75.0,
+      "cache_gb": 181.18656,
+      "hit_rate": 0.9816307274770477,
+      "misses_per_token": 8.817250811017097,
+      "total_expert_memory_gb": 342.77992454849493,
+      "saved_vs_uncompressed_gb": -101.19784454849491
+    },
+    {
+      "policy": "LRU",
+      "cache_experts": 22118,
+      "cache_pct_of_experts": 89.99837239583333,
+      "cache_gb": 217.41994,
+      "hit_rate": 0.9955323161164472,
+      "misses_per_token": 2.1444882641053375,
+      "total_expert_memory_gb": 379.01330454849494,
+      "saved_vs_uncompressed_gb": -137.43122454849492
+    },
+    {
+      "policy": "fixed hot set",
+      "cache_experts": 480,
+      "cache_pct_of_experts": 1.953125,
+      "cache_gb": 4.7184,
+      "hit_rate": 0.11797873862985815,
+      "misses_per_token": 423.370205457668,
+      "total_expert_memory_gb": 166.31176454849498,
+      "saved_vs_uncompressed_gb": 75.27031545150504
+    },
+    {
+      "policy": "fixed hot set",
+      "cache_experts": 1228,
+      "cache_pct_of_experts": 4.996744791666667,
+      "cache_gb": 12.07124,
+      "hit_rate": 0.21757906091639634,
+      "misses_per_token": 375.56205076012975,
+      "total_expert_memory_gb": 173.66460454849496,
+      "saved_vs_uncompressed_gb": 67.91747545150506
+    },
+    {
+      "policy": "fixed hot set",
+      "cache_experts": 2457,
+      "cache_pct_of_experts": 9.99755859375,
+      "cache_gb": 24.15231,
+      "hit_rate": 0.33765319212094225,
+      "misses_per_token": 317.92646778194774,
+      "total_expert_memory_gb": 185.74567454849497,
+      "saved_vs_uncompressed_gb": 55.836405451505044
+    },
+    {
+      "policy": "fixed hot set",
+      "cache_experts": 3686,
+      "cache_pct_of_experts": 14.998372395833334,
+      "cache_gb": 36.23338,
+      "hit_rate": 0.435578207493162,
+      "misses_per_token": 270.92246040328223,
+      "total_expert_memory_gb": 197.82674454849496,
+      "saved_vs_uncompressed_gb": 43.75533545150506
+    },
+    {
+      "policy": "fixed hot set",
+      "cache_experts": 4915,
+      "cache_pct_of_experts": 19.999186197916668,
+      "cache_gb": 48.314449999999994,
+      "hit_rate": 0.5186100597926341,
+      "misses_per_token": 231.06717129953566,
+      "total_expert_memory_gb": 209.90781454849497,
+      "saved_vs_uncompressed_gb": 31.67426545150505
+    },
+    {
+      "policy": "fixed hot set",
+      "cache_experts": 6144,
+      "cache_pct_of_experts": 25.0,
+      "cache_gb": 60.395520000000005,
+      "hit_rate": 0.5904462316858554,
+      "misses_per_token": 196.5858087907894,
+      "total_expert_memory_gb": 221.98888454849498,
+      "saved_vs_uncompressed_gb": 19.59319545150504
+    },
+    {
+      "policy": "fixed hot set",
+      "cache_experts": 8137,
+      "cache_pct_of_experts": 33.109537760416664,
+      "cache_gb": 79.98671,
+      "hit_rate": 0.6893106089519326,
+      "misses_per_token": 149.13090770307232,
+      "total_expert_memory_gb": 241.58007454849496,
+      "saved_vs_uncompressed_gb": 0.002005451505056044
+    },
+    {
+      "policy": "fixed hot set",
+      "cache_experts": 9830,
+      "cache_pct_of_experts": 39.998372395833336,
+      "cache_gb": 96.62889999999999,
+      "hit_rate": 0.7596196965841867,
+      "misses_per_token": 115.38254563959038,
+      "total_expert_memory_gb": 258.222264548495,
+      "saved_vs_uncompressed_gb": -16.64018454849497
+    },
+    {
+      "policy": "fixed hot set",
+      "cache_experts": 12288,
+      "cache_pct_of_experts": 50.0,
+      "cache_gb": 120.79104000000001,
+      "hit_rate": 0.842766177936094,
+      "misses_per_token": 75.47223459067489,
+      "total_expert_memory_gb": 282.384404548495,
+      "saved_vs_uncompressed_gb": -40.802324548494994
+    },
+    {
+      "policy": "fixed hot set",
+      "cache_experts": 14745,
+      "cache_pct_of_experts": 59.99755859375,
+      "cache_gb": 144.94335,
+      "hit_rate": 0.9059219488794182,
+      "misses_per_token": 45.15746453787925,
+      "total_expert_memory_gb": 306.53671454849496,
+      "saved_vs_uncompressed_gb": -64.95463454849494
+    },
+    {
+      "policy": "fixed hot set",
+      "cache_experts": 18432,
+      "cache_pct_of_experts": 75.0,
+      "cache_gb": 181.18656,
+      "hit_rate": 0.9677164832601828,
+      "misses_per_token": 15.496088035112265,
+      "total_expert_memory_gb": 342.77992454849493,
+      "saved_vs_uncompressed_gb": -101.19784454849491
+    },
+    {
+      "policy": "fixed hot set",
+      "cache_experts": 22118,
+      "cache_pct_of_experts": 89.99837239583333,
+      "cache_gb": 217.41994,
+      "hit_rate": 0.9959570399465683,
+      "misses_per_token": 1.9406208256472368,
+      "total_expert_memory_gb": 379.01330454849494,
+      "saved_vs_uncompressed_gb": -137.43122454849492
+    }
+  ]
+}

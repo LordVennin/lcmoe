@@ -556,3 +556,79 @@ Limits:
 - Texts are run with their reference continuations, not the model's own
   generations. 300 prompts, 256 tokens at most.
 
+### Qwen3.8-Flash-Next, traced on the Strix Halo
+
+```bash
+# on the Strix Halo: build experiments/llama_cpp_trace/ as an extra llama.cpp example, then run_trace.sh
+.venv/bin/python experiments/phase2_import_llama_trace.py cache/traces/trace_flashnext.bin --tag flashnext
+.venv/bin/python experiments/phase2_analyze.py --tag flashnext --model-name "Qwen3.8-Flash-Next (Q4)" --expert-mb 9.83
+```
+
+The same 300 prompts were run through the owner's 4-bit GGUF
+(UD-Q4_K_XL, 104 GB, the "huihui abliterated v2" build) with llama.cpp on the
+Strix Halo. `experiments/llama_cpp_trace/moe-trace.cpp` reads the expert
+choices through llama.cpp's eval callback; llama.cpp itself is not modified
+(commit 918fe468d, built in the machine's existing Vulkan container). 61,844
+tokens, 48 layers, 10 of 512 experts per layer per token; 24,576 experts in
+all. The model loaded in one minute and the run took four. Tables are in
+`results/phase2_flashnext_table.md`.
+
+![cache hit rate, Flash Next](results/phase2_flashnext_cache.png)
+
+| experts held, % of all | LRU hit rate | best possible | fixed hot set | experts fetched per token (LRU) | OLMoE LRU hit rate, same % |
+|---|---|---|---|---|---|
+| 5 | 50% | 70% | 22% | 239 | n/a |
+| 10 | 65% | 81% | 34% | 169 | n/a |
+| 25 | 85% | 92% | 59% | 73 | 53% |
+| 33 | 89% | 95% | 69% | 51 | 63% |
+| 50 | 94% | 98% | 84% | 29 | 78% |
+| 75 | 98.2% | 99.3% | 97% | 8.8 | 94% |
+| 90 | 99.6% | 99.8% | 99.6% | 2.1 | 99% |
+
+1. **Routing is far more local than on OLMoE.** With a quarter of the experts
+   held, LRU serves 85% of requests (OLMoE: 53%). A token reuses 36% of the
+   previous token's experts in the same layer, against 4% for shuffled
+   tokens (OLMoE: 40% against 16%).
+2. **But a token touches 480 experts, so misses stay numerous.** At 50% held
+   there are still 29 fetches per token, at 75% about 9.
+3. **No expert is dead weight.** 24,451 of 24,576 were used at least once in
+   61,844 tokens; one category alone uses 94 to 97% of them. Nothing can be
+   left out.
+4. **Use is uneven but with a long tail**: 18% of experts take half of all
+   uses, 58% take 90%, 84% take 99%.
+5. **LRU beats a fixed hot set by a wide margin** (85% against 59% at a
+   quarter held). Which experts are hot depends on the text at hand.
+6. **The next layer is harder to predict** than on OLMoE: 39% of the next
+   layer's 10 experts in 10 guesses, 56% in 20, 72% in 40.
+
+What this means for running a higher-precision model in 128 GB (arithmetic
+from the table, not measured):
+
+| experts as | all experts | share that fits in 100 GB | LRU hit rate there | read from SSD per token |
+|---|---|---|---|---|
+| Q4 (now) | about 70 GB | all | 100% | none |
+| Q8_0 | 128 GB | 78% | about 98.5% | about 7 experts, 38 MB |
+| BF16 | 242 GB | 41% | about 92% | about 39 experts, 380 MB (255 MB if stored compressed) |
+
+- **Q8 with paging looks feasible, BF16 does not.** 38 MB per token is on the
+  order of 10 to 20 ms from an NVMe drive; 380 MB per token is not usable.
+- Lossless compression plays a small part here: 6% on Q8. The gain comes
+  from paging, which the routing locality makes possible.
+- The 100 GB for experts is an assumption: it leaves about 22 GB for
+  everything else and requires the n-gram table (102 GB as BF16) to be read
+  from the SSD by lookup, which was not tested.
+- llama.cpp's default memory-mapped loading already pages weights this way
+  on the CPU backend, with the kernel as the cache. On the GPU backend the
+  weights are copied into GPU buffers and cannot be paged. So the cheap test
+  is the Q8 GGUF, memory-mapped, CPU only: not yet run (163 GB download).
+
+Limits:
+
+- Routing was measured on the 4-bit, abliterated build. The original model
+  at Q8 or BF16 may route somewhat differently.
+- 300 texts of at most 256 tokens, in a mixed order. Long single-topic
+  sessions should do better, frequent topic changes worse.
+- Prompt processing in a batch needs the union of experts over the batch;
+  these figures are for token-by-token generation.
+- Whether the run used the GPU was not recorded (`-ngl 999` was requested).
+

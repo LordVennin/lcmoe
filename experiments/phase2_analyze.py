@@ -2,7 +2,8 @@
 """Phase 2, step 2: analyse routing traces and simulate a cache of decompressed experts.
 
   python experiments/phase2_analyze.py --quick   # uses results/phase2_quick_traces.npz
-  python experiments/phase2_analyze.py           # uses results/phase2_traces.npz (~3 min, CPU only)
+  python experiments/phase2_analyze.py           # uses results/phase2_traces.npz (under a minute, CPU only)
+  python experiments/phase2_analyze.py --tag flashnext --model-name "Qwen3.8-Flash-Next (Q4)" --expert-mb 9.83
 
 Needs the traces from phase2_trace.py. Prompts are split in two halves by a
 seeded shuffle: "train" is used only to fit things that must not see the test
@@ -113,10 +114,10 @@ def _job(a):
 
 
 # ---- analyses ----------------------------------------------------------------
-def onehot(idx, E):
-    T, L, K = idx.shape
-    m = np.zeros((T, L, E), np.float32)
-    np.put_along_axis(m, idx.astype(np.int64), 1, axis=2)
+def onehot(idx_l, E):
+    """One layer at a time ([tokens, k] -> [tokens, E]), to keep memory small for models with many experts."""
+    m = np.zeros((idx_l.shape[0], E), np.float32)
+    np.put_along_axis(m, idx_l.astype(np.int64), 1, axis=1)
     return m
 
 
@@ -135,49 +136,47 @@ def usage(idx, cat, cats, E):
                      "share_top32_per_layer": cum[:, 31].mean(),
                      "uniform_top8": 8 / E, "uniform_top16": 16 / E, "uniform_top32": 32 / E,
                      "effective_experts_per_layer": float((2 ** H).mean()),
-                     "experts_never_used": int((cnt == 0).sum()),
+                     "experts_never_used": int((cnt == 0).sum()), "experts_used": int((cnt > 0).sum()),
                      **{f"experts_for_{q}pct_of_uses": int(np.searchsorted(g, q / 100) + 1) for q in (50, 80, 90, 95, 99)}})
     all_cnt = np.stack([np.bincount(idx[:, l].ravel(), minlength=E) for l in range(L)])
     return pd.DataFrame(rows), all_cnt
 
 
 def reuse(idx, pid, E, rng):
-    m = onehot(idx, E)
     T, L, K = idx.shape
+    perm = rng.permutation(T)
     rows = []
-    for W in WINDOWS:
-        seen, ok = np.zeros_like(m), np.ones(T, bool)
-        for d in range(1, W + 1):
-            same = np.zeros(T, bool)
-            same[d:] = pid[d:] == pid[:-d]
-            seen[d:] = np.maximum(seen[d:], m[:-d] * same[d:, None, None])
-            if d == W:
-                ok = same  # only tokens with a full window behind them
-        frac = (m * seen).sum(2)[ok] / K                     # [tokens, L]
-        perm = rng.permutation(T)
-        base, mp = np.zeros_like(m), m[perm]
-        for d in range(1, W + 1):
-            base[d:] = np.maximum(base[d:], mp[:-d])
-        b = (m * base).sum(2)[W:] / K
-        for l in range(L):
-            rows.append({"window_tokens": W, "layer": l, "reused_share": frac[:, l].mean(),
-                         "shuffled_baseline": b[:, l].mean()})
-    return pd.DataFrame(rows)
+    for l in range(L):
+        m = onehot(idx[:, l], E)
+        mp = m[perm]
+        seen, base, done = np.zeros_like(m), np.zeros_like(m), 0
+        for W in WINDOWS:
+            for d in range(done + 1, W + 1):
+                same = np.zeros(T, bool)
+                same[d:] = pid[d:] == pid[:-d]
+                seen[d:] = np.maximum(seen[d:], m[:-d] * same[d:, None])
+                base[d:] = np.maximum(base[d:], mp[:-d])
+            done = W
+            ok = np.zeros(T, bool)
+            ok[W:] = pid[W:] == pid[:-W]                     # only tokens with a full window behind them
+            rows.append({"window_tokens": W, "layer": l, "reused_share": (m * seen).sum(1)[ok].mean() / K,
+                         "shuffled_baseline": (m * base).sum(1)[W:].mean() / K})
+    return pd.DataFrame(rows).sort_values(["window_tokens", "layer"])
 
 
 def predict(idx, pid, train, E):
-    m = onehot(idx, E)
     tr, te = train[pid], ~train[pid]
     T, L, K = idx.shape
     rows = []
     for l in range(L - 1):
-        a, b = m[tr, l], m[tr, l + 1]
+        m0, m1 = onehot(idx[:, l], E), onehot(idx[:, l + 1], E)
+        a, b = m0[tr], m1[tr]
         P = (a.T @ b) / np.maximum(a.sum(0)[:, None], 1)     # P(e in layer l+1 | f in layer l)
-        score = m[te, l] @ P
-        truth = m[te, l + 1]
+        score = m0[te] @ P
+        truth = m1[te]
         freq_order = np.argsort(-b.sum(0))
         r = {"layer_pair": f"{l}->{l + 1}"}
-        for n in (8, 16, 32):
+        for n in (K, 2 * K, 4 * K):
             top = np.argpartition(-score, n - 1, axis=1)[:, :n]
             r[f"recall_predicted_{n}"] = np.take_along_axis(truth, top, 1).sum(1).mean() / K
             r[f"recall_most_used_{n}"] = truth[:, freq_order[:n]].sum(1).mean() / K
@@ -189,15 +188,21 @@ def predict(idx, pid, train, E):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--quick", action="store_true")
+    ap.add_argument("--tag", help="analyse results/phase2_<tag>_traces.npz (a trace of another model)")
+    ap.add_argument("--model-name", default="OLMoE")
+    ap.add_argument("--expert-mb", type=float, default=EXPERT_MB, help="size of one expert as BF16")
     ap.add_argument("--workers", type=int, default=12)
     ap.add_argument("--seed", type=int, default=common.SEED)
     args = ap.parse_args()
     common.set_seed(args.seed)
-    prefix = "phase2_quick" if args.quick else "phase2"
+    prefix = f"phase2_{args.tag}" if args.tag else "phase2_quick" if args.quick else "phase2"
+    expert_mb = args.expert_mb
+    fetch_ms = {} if args.tag else FETCH_MS      # fetch times were measured for OLMoE experts only
     z = np.load(common.RESULTS / f"{prefix}_traces.npz")
     idx, pid, cat, cats = z["idx"], z["prompt_id"], z["category"], [str(c) for c in z["categories"]]
     T, L, K = idx.shape
-    E, N = 64, L * 64
+    E = int(z["n_experts"]) if "n_experts" in z else 64
+    N = L * E
     rng = np.random.default_rng(args.seed)
     n_prompts = int(pid.max()) + 1
     order = rng.permutation(n_prompts)               # mixed order of prompts, as a server would see them
@@ -217,21 +222,21 @@ def main():
     train_cnt = np.bincount(gid[train[pid]].ravel(), minlength=N)
     hot = np.argsort(-train_cnt)
     breakeven = int(N * (1 - 1 / RATIO))
-    caps = sorted({L * K, int(N * .2), int(N * .25), breakeven, int(N * .4), int(N * .5), int(N * .6),
-                   int(N * .75), int(N * .9)})
+    caps = sorted({L * K, breakeven} | {int(N * f) for f in (.2, .25, .4, .5, .6, .75, .9)}
+                  | ({int(N * f) for f in (.05, .1, .15)} if L * K < N * .05 else set()))
     _S.update(stream=stream.tolist(), n=N, nxt=next_use(stream).tolist())
     with ProcessPoolExecutor(args.workers) as ex:    # fork: workers inherit _S
         res = list(ex.map(_job, [(p, c) for p in ("LRU", "LFU", "Belady") for c in caps]))
     for c in caps:
         res.append(("fixed hot set", c, float(np.isin(stream, hot[:c]).mean())))
-    raw_gb = N * EXPERT_MB / 1e3
+    raw_gb = N * expert_mb / 1e3
     rows = []
     for policy, c, hr in res:
-        mem = raw_gb / RATIO + c * EXPERT_MB / 1e3
+        mem = raw_gb / RATIO + c * expert_mb / 1e3
         r = {"policy": policy, "cache_experts": c, "cache_pct_of_experts": 100 * c / N,
-             "cache_gb": c * EXPERT_MB / 1e3, "hit_rate": hr, "misses_per_token": (1 - hr) * L * K,
+             "cache_gb": c * expert_mb / 1e3, "hit_rate": hr, "misses_per_token": (1 - hr) * L * K,
              "total_expert_memory_gb": mem, "saved_vs_uncompressed_gb": raw_gb - mem}
-        r.update({f"ms_per_token_{k}": (1 - hr) * L * K * v for k, v in FETCH_MS.items()})
+        r.update({f"ms_per_token_{k}": (1 - hr) * L * K * v for k, v in fetch_ms.items()})
         rows.append(r)
     cache_df = pd.DataFrame(rows).sort_values(["policy", "cache_experts"])
 
@@ -245,13 +250,13 @@ def main():
     notes = {
         "traces": f"{T} tokens, {n_prompts} prompts, {L} layers x {E} experts, {K} per token; "
                   f"test half: {len(tok_order)} tokens",
-        "cache unit": f"one expert of one layer ({EXPERT_MB} MB as BF16); {N} in total",
+        "cache unit": f"one expert of one layer ({expert_mb} MB as BF16); {N} in total",
         "request order": "token by token, layer by layer, as in generation with batch size 1; prompts in a "
                          "seeded mixed order; the cache is not cleared between prompts",
         "break-even": f"with all experts compressed at {RATIO}x and k decompressed copies cached, memory equals the "
                       f"uncompressed model at k = {breakeven} ({100 * breakeven / N:.0f}% of experts)",
-        "ms_per_token": f"misses per token x warm fetch time per expert from Phase 1 ({FETCH_MS}); "
-                        "not measured during inference",
+        "ms_per_token": f"misses per token x warm fetch time per expert from Phase 1 ({fetch_ms}); "
+                        "not measured during inference" if fetch_ms else "not estimated for this model",
         "LFU": "counts every use so far, including while not cached",
         "Belady": "evicts the expert needed furthest in the future; not realisable, shown as the upper bound",
         "fixed hot set": "the k most used experts on the train half, never changed",
@@ -283,11 +288,11 @@ def main():
           f"## LRU hit rate at break-even ({breakeven} experts), one category at a time\n",
           pd.DataFrame([by_cat]).to_markdown(index=False, floatfmt=".3f"), ""]
     (common.RESULTS / f"{prefix}_table.md").write_text("\n".join(md))
-    plots(cache_df, idx, cat, cats, E, breakeven, N, prefix)
+    plots(cache_df, idx, cat, cats, E, breakeven, N, prefix, args.model_name)
     print("\n".join(md))
 
 
-def plots(cache_df, idx, cat, cats, E, breakeven, N, prefix):
+def plots(cache_df, idx, cat, cats, E, breakeven, N, prefix, model):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -312,9 +317,9 @@ def plots(cache_df, idx, cat, cats, E, breakeven, N, prefix):
             fontsize=8, color=ink, va="bottom")
     ax.set_xlabel("decompressed experts held in the cache, % of all experts")
     ax.set_ylabel("expert requests served from the cache, %")
-    ax.set_ylim(0, 101); ax.set_xlim(10, 92)
+    ax.set_ylim(0, 101); ax.set_xlim(0, 92)
     ax.legend(frameon=False, loc="lower right")
-    ax.set_title("OLMoE: cache hit rate against cache size", loc="left", fontsize=10.5)
+    ax.set_title(f"{model}: cache hit rate against cache size", loc="left", fontsize=10.5)
     clean(ax); fig.tight_layout(); fig.savefig(common.RESULTS / f"{prefix}_cache.png", dpi=160)
 
     fig, ax = plt.subplots(figsize=(7.6, 4.4))
@@ -328,7 +333,7 @@ def plots(cache_df, idx, cat, cats, E, breakeven, N, prefix):
     ax.set_ylabel("share of all expert uses, %")
     ax.set_xlim(0, 100); ax.set_ylim(0, 101)
     ax.legend(frameon=False, loc="lower right")
-    ax.set_title("OLMoE: how concentrated expert use is", loc="left", fontsize=10.5)
+    ax.set_title(f"{model}: how concentrated expert use is", loc="left", fontsize=10.5)
     clean(ax); fig.tight_layout(); fig.savefig(common.RESULTS / f"{prefix}_usage.png", dpi=160)
 
 

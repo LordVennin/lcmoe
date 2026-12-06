@@ -1,8 +1,8 @@
 {
   "env": {
-    "timestamp_utc": "2026-12-06T20:14:24+00:00",
+    "timestamp_utc": "2026-12-06T20:41:31+00:00",
     "seed": 0,
-    "git_commit": "375b40d95e04928076ff684bb440ff60c26ee6ba",
+    "git_commit": "583d3c2b36efad5dedf0569b29fcc2ba189a8e11",
     "platform": "Linux-6.17.0-42-generic-x86_64-with-glibc2.39",
     "python": "3.12.3",
     "cpu_model": "AMD Ryzen 7 5800X3D 8-Core Processor",
@@ -33,6 +33,9 @@
   },
   "args": {
     "quick": "False",
+    "tag": "None",
+    "model_name": "OLMoE",
+    "expert_mb": "12.58",
     "workers": "12",
     "seed": "0"
   },
@@ -60,6 +63,7 @@
       "uniform_top32": 0.5,
       "effective_experts_per_layer": 57.76433683840364,
       "experts_never_used": 0,
+      "experts_used": 1024,
       "experts_for_50pct_of_uses": 339,
       "experts_for_80pct_of_uses": 679,
       "experts_for_90pct_of_uses": 826,
@@ -77,6 +81,7 @@
       "uniform_top32": 0.5,
       "effective_experts_per_layer": 35.09509380652332,
       "experts_never_used": 4,
+      "experts_used": 1020,
       "experts_for_50pct_of_uses": 131,
       "experts_for_80pct_of_uses": 396,
       "experts_for_90pct_of_uses": 575,
@@ -94,6 +99,7 @@
       "uniform_top32": 0.5,
       "effective_experts_per_layer": 43.92861732324363,
       "experts_never_used": 0,
+      "experts_used": 1024,
       "experts_for_50pct_of_uses": 194,
       "experts_for_80pct_of_uses": 514,
       "experts_for_90pct_of_uses": 679,
@@ -111,6 +117,7 @@
       "uniform_top32": 0.5,
       "effective_experts_per_layer": 55.42797697237892,
       "experts_never_used": 0,
+      "experts_used": 1024,
       "experts_for_50pct_of_uses": 319,
       "experts_for_80pct_of_uses": 626,
       "experts_for_90pct_of_uses": 766,
@@ -128,6 +135,7 @@
       "uniform_top32": 0.5,
       "effective_experts_per_layer": 58.52528231350972,
       "experts_never_used": 0,
+      "experts_used": 1024,
       "experts_for_50pct_of_uses": 351,
       "experts_for_80pct_of_uses": 668,
       "experts_for_90pct_of_uses": 811,
@@ -144,17 +152,17 @@
     {
       "window_tokens": 4,
       "reused_share": 0.6453325115144253,
-      "shuffled_baseline": 0.4650151673704386
+      "shuffled_baseline": 0.4655698072165251
     },
     {
       "window_tokens": 16,
       "reused_share": 0.89660220220685,
-      "shuffled_baseline": 0.8774417117238045
+      "shuffled_baseline": 0.8778695613145828
     },
     {
       "window_tokens": 64,
       "reused_share": 0.9878616482019424,
-      "shuffled_baseline": 0.9978229030966759
+      "shuffled_baseline": 0.9977970644831657
     }
   ],
   "predict_mean": {
