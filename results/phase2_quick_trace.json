@@ -1,0 +1,251 @@
+{
+  "env": {
+    "timestamp_utc": "2026-12-06T20:11:55+00:00",
+    "seed": 0,
+    "git_commit": "375b40d95e04928076ff684bb440ff60c26ee6ba",
+    "platform": "Linux-6.17.0-42-generic-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "cpu_model": "AMD Ryzen 7 5800X3D 8-Core Processor",
+    "cpu_cores": 16,
+    "ram_gb": 62.7,
+    "disk_free_gb": 1627.2,
+    "gpu": {
+      "name": "NVIDIA GeForce RTX 4090",
+      "vram_gb": 23.5,
+      "cuda": "13.2"
+    },
+    "libs": {
+      "numpy": "2.5.5",
+      "torch": "2.15.0",
+      "transformers": "5.26.0",
+      "safetensors": "0.8.0",
+      "zstandard": "0.26.0",
+      "lz4": "4.4.5",
+      "pandas": "3.1.2",
+      "matplotlib": "3.11.2",
+      "psutil": "7.2.2",
+      "dfloat11": "0.5.0",
+      "cupy-cuda13x": "14.2.0",
+      "nvidia-nvcomp-cu13": "6.1.0.15",
+      "bitsandbytes": null,
+      "accelerate": "1.16.0"
+    }
+  },
+  "args": {
+    "model_dir": "/mnt/33e78872-df73-4175-8bbe-3cc652b3d15b/compressiontest/lcmoe/models/OLMoE-1B-7B-0924",
+    "per_category": "8",
+    "max_tokens": "64",
+    "quick": "True",
+    "seed": "0"
+  },
+  "model": {
+    "num_hidden_layers": 16,
+    "num_experts": 64,
+    "num_experts_per_tok": 8
+  },
+  "dtype": "torch.bfloat16",
+  "device": "NVIDIA GeForce RTX 4090",
+  "batching": "one prompt per forward pass",
+  "determinism": "first 4 prompts traced twice, indices identical",
+  "tokens": 2048,
+  "tokens_per_category": {
+    "code": 512,
+    "math": 512,
+    "prose": 512,
+    "chat": 512
+  },
+  "prompts": [
+    {
+      "category": "code",
+      "source_row": 139,
+      "tokens": 64,
+      "start": "\ndef special_factorial(n):\n    \"\"\"The Brazilian factorial is"
+    },
+    {
+      "category": "code",
+      "source_row": 123,
+      "tokens": 64,
+      "start": "\ndef get_odd_collatz(n):\n    \"\"\"\n    Given a positive intege"
+    },
+    {
+      "category": "code",
+      "source_row": 105,
+      "tokens": 64,
+      "start": "\ndef by_length(arr):\n    \"\"\"\n    Given an array of integers,"
+    },
+    {
+      "category": "code",
+      "source_row": 10,
+      "tokens": 64,
+      "start": "\n\ndef is_palindrome(string: str) -> bool:\n    \"\"\" Test if gi"
+    },
+    {
+      "category": "code",
+      "source_row": 148,
+      "tokens": 64,
+      "start": "\ndef bf(planet1, planet2):\n    '''\n    There are eight plane"
+    },
+    {
+      "category": "code",
+      "source_row": 153,
+      "tokens": 64,
+      "start": "\ndef Strongest_Extension(class_name, extensions):\n    \"\"\"You"
+    },
+    {
+      "category": "code",
+      "source_row": 117,
+      "tokens": 64,
+      "start": "\ndef select_words(s, n):\n    \"\"\"Given a string s and a natur"
+    },
+    {
+      "category": "code",
+      "source_row": 143,
+      "tokens": 64,
+      "start": "\ndef words_in_sentence(sentence):\n    \"\"\"\n    You are given "
+    },
+    {
+      "category": "math",
+      "source_row": 1240,
+      "tokens": 64,
+      "start": "Question: Elly is organizing her books on the new bookcases "
+    },
+    {
+      "category": "math",
+      "source_row": 539,
+      "tokens": 64,
+      "start": "Question: My wife wants to evenly split the check but wants "
+    },
+    {
+      "category": "math",
+      "source_row": 622,
+      "tokens": 64,
+      "start": "Question: Jim has a 20 pack of gum.  He chews 1 piece of gum"
+    },
+    {
+      "category": "math",
+      "source_row": 1119,
+      "tokens": 64,
+      "start": "Question: Amalia, Megan, and Dior divided the home chores so"
+    },
+    {
+      "category": "math",
+      "source_row": 1113,
+      "tokens": 64,
+      "start": "Question: The temperature was 2 degrees Celsius. It dropped "
+    },
+    {
+      "category": "math",
+      "source_row": 284,
+      "tokens": 64,
+      "start": "Question: Alani's family decided that the children should wr"
+    },
+    {
+      "category": "math",
+      "source_row": 960,
+      "tokens": 64,
+      "start": "Question: A pirate crew is digging for buried treasure on th"
+    },
+    {
+      "category": "math",
+      "source_row": 590,
+      "tokens": 64,
+      "start": "Question: Alex is getting ready to attend an event that she "
+    },
+    {
+      "category": "prose",
+      "source_row": 85,
+      "tokens": 64,
+      "start": "The sections of the hypothetical infinite filter are made of"
+    },
+    {
+      "category": "prose",
+      "source_row": 145,
+      "tokens": 64,
+      "start": "As the nominations for the 72nd Academy Awards approached , "
+    },
+    {
+      "category": "prose",
+      "source_row": 118,
+      "tokens": 64,
+      "start": "According to Stevens , in one of his first games as head coa"
+    },
+    {
+      "category": "prose",
+      "source_row": 65,
+      "tokens": 64,
+      "start": "On July 15 , the JMA estimated that a tropical depression fo"
+    },
+    {
+      "category": "prose",
+      "source_row": 131,
+      "tokens": 64,
+      "start": "The shooting script features a scene in Angela 's car in whi"
+    },
+    {
+      "category": "prose",
+      "source_row": 96,
+      "tokens": 64,
+      "start": "In mid @-@ 1941 , the Royal Armoured Corps in Britain create"
+    },
+    {
+      "category": "prose",
+      "source_row": 64,
+      "tokens": 64,
+      "start": "A tropical disturbance persisted in the monsoon trough north"
+    },
+    {
+      "category": "prose",
+      "source_row": 58,
+      "tokens": 64,
+      "start": "The album includes \" Fuiste T\u00fa \" , a duet with Guatemalan si"
+    },
+    {
+      "category": "chat",
+      "source_row": 449,
+      "tokens": 64,
+      "start": "User: What kind of cars are good for families with 3 small c"
+    },
+    {
+      "category": "chat",
+      "source_row": 1729,
+      "tokens": 64,
+      "start": "User: What is the most popular sport in the UK?\nAssistant: F"
+    },
+    {
+      "category": "chat",
+      "source_row": 660,
+      "tokens": 64,
+      "start": "User: What is the difference between tennis shoes and sandal"
+    },
+    {
+      "category": "chat",
+      "source_row": 1531,
+      "tokens": 64,
+      "start": "User: Why are there so many rules about table manners?\nAssis"
+    },
+    {
+      "category": "chat",
+      "source_row": 1345,
+      "tokens": 64,
+      "start": "User: What are the ten tallest buildings in the world?\nAssis"
+    },
+    {
+      "category": "chat",
+      "source_row": 83,
+      "tokens": 64,
+      "start": "User: What is the English Premier League?\nAssistant: The Eng"
+    },
+    {
+      "category": "chat",
+      "source_row": 1051,
+      "tokens": 64,
+      "start": "User: why is american football the most poplar sport in the "
+    },
+    {
+      "category": "chat",
+      "source_row": 750,
+      "tokens": 64,
+      "start": "User: What are Salesforce's Inc current state and challenges"
+    }
+  ]
+}

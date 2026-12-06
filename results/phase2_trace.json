@@ -1,0 +1,1859 @@
+{
+  "env": {
+    "timestamp_utc": "2026-12-06T20:12:29+00:00",
+    "seed": 0,
+    "git_commit": "375b40d95e04928076ff684bb440ff60c26ee6ba",
+    "platform": "Linux-6.17.0-42-generic-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "cpu_model": "AMD Ryzen 7 5800X3D 8-Core Processor",
+    "cpu_cores": 16,
+    "ram_gb": 62.7,
+    "disk_free_gb": 1627.2,
+    "gpu": {
+      "name": "NVIDIA GeForce RTX 4090",
+      "vram_gb": 23.5,
+      "cuda": "13.2"
+    },
+    "libs": {
+      "numpy": "2.5.5",
+      "torch": "2.15.0",
+      "transformers": "5.26.0",
+      "safetensors": "0.8.0",
+      "zstandard": "0.26.0",
+      "lz4": "4.4.5",
+      "pandas": "3.1.2",
+      "matplotlib": "3.11.2",
+      "psutil": "7.2.2",
+      "dfloat11": "0.5.0",
+      "cupy-cuda13x": "14.2.0",
+      "nvidia-nvcomp-cu13": "6.1.0.15",
+      "bitsandbytes": null,
+      "accelerate": "1.16.0"
+    }
+  },
+  "args": {
+    "model_dir": "/mnt/33e78872-df73-4175-8bbe-3cc652b3d15b/compressiontest/lcmoe/models/OLMoE-1B-7B-0924",
+    "per_category": "75",
+    "max_tokens": "256",
+    "quick": "False",
+    "seed": "0"
+  },
+  "model": {
+    "num_hidden_layers": 16,
+    "num_experts": 64,
+    "num_experts_per_tok": 8
+  },
+  "dtype": "torch.bfloat16",
+  "device": "NVIDIA GeForce RTX 4090",
+  "batching": "one prompt per forward pass",
+  "determinism": "first 4 prompts traced twice, indices identical",
+  "tokens": 60530,
+  "tokens_per_category": {
+    "code": 13973,
+    "math": 11615,
+    "prose": 19104,
+    "chat": 15838
+  },
+  "prompts": [
+    {
+      "category": "code",
+      "source_row": 139,
+      "tokens": 151,
+      "start": "\ndef special_factorial(n):\n    \"\"\"The Brazilian factorial is"
+    },
+    {
+      "category": "code",
+      "source_row": 123,
+      "tokens": 256,
+      "start": "\ndef get_odd_collatz(n):\n    \"\"\"\n    Given a positive intege"
+    },
+    {
+      "category": "code",
+      "source_row": 105,
+      "tokens": 256,
+      "start": "\ndef by_length(arr):\n    \"\"\"\n    Given an array of integers,"
+    },
+    {
+      "category": "code",
+      "source_row": 10,
+      "tokens": 243,
+      "start": "\n\ndef is_palindrome(string: str) -> bool:\n    \"\"\" Test if gi"
+    },
+    {
+      "category": "code",
+      "source_row": 148,
+      "tokens": 256,
+      "start": "\ndef bf(planet1, planet2):\n    '''\n    There are eight plane"
+    },
+    {
+      "category": "code",
+      "source_row": 153,
+      "tokens": 256,
+      "start": "\ndef Strongest_Extension(class_name, extensions):\n    \"\"\"You"
+    },
+    {
+      "category": "code",
+      "source_row": 117,
+      "tokens": 256,
+      "start": "\ndef select_words(s, n):\n    \"\"\"Given a string s and a natur"
+    },
+    {
+      "category": "code",
+      "source_row": 143,
+      "tokens": 256,
+      "start": "\ndef words_in_sentence(sentence):\n    \"\"\"\n    You are given "
+    },
+    {
+      "category": "code",
+      "source_row": 91,
+      "tokens": 162,
+      "start": "\ndef is_bored(S):\n    \"\"\"\n    You'll be given a string of wo"
+    },
+    {
+      "category": "code",
+      "source_row": 118,
+      "tokens": 256,
+      "start": "\ndef get_closest_vowel(word):\n    \"\"\"You are given a word. Y"
+    },
+    {
+      "category": "code",
+      "source_row": 137,
+      "tokens": 252,
+      "start": "\ndef compare_one(a, b):\n    \"\"\"\n    Create a function that t"
+    },
+    {
+      "category": "code",
+      "source_row": 106,
+      "tokens": 214,
+      "start": "\ndef f(n):\n    \"\"\" Implement the function f that takes n as "
+    },
+    {
+      "category": "code",
+      "source_row": 87,
+      "tokens": 256,
+      "start": "\ndef get_row(lst, x):\n    \"\"\"\n    You are given a 2 dimensio"
+    },
+    {
+      "category": "code",
+      "source_row": 53,
+      "tokens": 56,
+      "start": "\n\ndef add(x: int, y: int):\n    \"\"\"Add two numbers x and y\n  "
+    },
+    {
+      "category": "code",
+      "source_row": 156,
+      "tokens": 256,
+      "start": "\ndef int_to_mini_roman(number):\n    \"\"\"\n    Given a positive"
+    },
+    {
+      "category": "code",
+      "source_row": 72,
+      "tokens": 256,
+      "start": "\ndef will_it_fly(q,w):\n    '''\n    Write a function that ret"
+    },
+    {
+      "category": "code",
+      "source_row": 80,
+      "tokens": 204,
+      "start": "\ndef is_happy(s):\n    \"\"\"You are given a string s.\n    Your "
+    },
+    {
+      "category": "code",
+      "source_row": 154,
+      "tokens": 214,
+      "start": "\ndef cycpattern_check(a , b):\n    \"\"\"You are given 2 words. "
+    },
+    {
+      "category": "code",
+      "source_row": 162,
+      "tokens": 110,
+      "start": "\ndef string_to_md5(text):\n    \"\"\"\n    Given a string 'text',"
+    },
+    {
+      "category": "code",
+      "source_row": 68,
+      "tokens": 256,
+      "start": "\ndef pluck(arr):\n    \"\"\"\n    \"Given an array representing a "
+    },
+    {
+      "category": "code",
+      "source_row": 41,
+      "tokens": 168,
+      "start": "\n\ndef car_race_collision(n: int):\n    \"\"\"\n    Imagine a road"
+    },
+    {
+      "category": "code",
+      "source_row": 74,
+      "tokens": 256,
+      "start": "\ndef total_match(lst1, lst2):\n    '''\n    Write a function t"
+    },
+    {
+      "category": "code",
+      "source_row": 64,
+      "tokens": 212,
+      "start": "\nFIX = \"\"\"\nAdd more test cases.\n\"\"\"\n\ndef vowels_count(s):\n  "
+    },
+    {
+      "category": "code",
+      "source_row": 128,
+      "tokens": 174,
+      "start": "\ndef prod_signs(arr):\n    \"\"\"\n    You are given an array arr"
+    },
+    {
+      "category": "code",
+      "source_row": 5,
+      "tokens": 149,
+      "start": "from typing import List\n\n\ndef intersperse(numbers: List[int]"
+    },
+    {
+      "category": "code",
+      "source_row": 88,
+      "tokens": 228,
+      "start": "\ndef sort_array(array):\n    \"\"\"\n    Given an array of non-ne"
+    },
+    {
+      "category": "code",
+      "source_row": 114,
+      "tokens": 181,
+      "start": "\ndef minSubArraySum(nums):\n    \"\"\"\n    Given an array of int"
+    },
+    {
+      "category": "code",
+      "source_row": 16,
+      "tokens": 91,
+      "start": "\n\ndef count_distinct_characters(string: str) -> int:\n    \"\"\""
+    },
+    {
+      "category": "code",
+      "source_row": 110,
+      "tokens": 256,
+      "start": "\ndef exchange(lst1, lst2):\n    \"\"\"In this problem, you will "
+    },
+    {
+      "category": "code",
+      "source_row": 109,
+      "tokens": 256,
+      "start": "\ndef move_one_ball(arr):\n    \"\"\"We have an array 'arr' of N "
+    },
+    {
+      "category": "code",
+      "source_row": 133,
+      "tokens": 195,
+      "start": "\n\ndef sum_squares(lst):\n    \"\"\"You are given a list of numbe"
+    },
+    {
+      "category": "code",
+      "source_row": 158,
+      "tokens": 155,
+      "start": "\ndef find_max(words):\n    \"\"\"Write a function that accepts a"
+    },
+    {
+      "category": "code",
+      "source_row": 75,
+      "tokens": 200,
+      "start": "\ndef is_multiply_prime(a):\n    \"\"\"Write a function that retu"
+    },
+    {
+      "category": "code",
+      "source_row": 116,
+      "tokens": 192,
+      "start": "\ndef sort_array(arr):\n    \"\"\"\n    In this Kata, you have to "
+    },
+    {
+      "category": "code",
+      "source_row": 146,
+      "tokens": 207,
+      "start": "\ndef specialFilter(nums):\n    \"\"\"Write a function that takes"
+    },
+    {
+      "category": "code",
+      "source_row": 13,
+      "tokens": 93,
+      "start": "\n\ndef greatest_common_divisor(a: int, b: int) -> int:\n    \"\""
+    },
+    {
+      "category": "code",
+      "source_row": 84,
+      "tokens": 150,
+      "start": "\ndef solve(N):\n    \"\"\"Given a positive integer N, return the"
+    },
+    {
+      "category": "code",
+      "source_row": 99,
+      "tokens": 256,
+      "start": "\ndef closest_integer(value):\n    '''\n    Create a function t"
+    },
+    {
+      "category": "code",
+      "source_row": 42,
+      "tokens": 111,
+      "start": "\n\ndef incr_list(l: list):\n    \"\"\"Return list with elements i"
+    },
+    {
+      "category": "code",
+      "source_row": 126,
+      "tokens": 256,
+      "start": "\ndef is_sorted(lst):\n    '''\n    Given a list of numbers, re"
+    },
+    {
+      "category": "code",
+      "source_row": 150,
+      "tokens": 134,
+      "start": "\ndef x_or_y(n, x, y):\n    \"\"\"A simple program which should r"
+    },
+    {
+      "category": "code",
+      "source_row": 161,
+      "tokens": 221,
+      "start": "\ndef solve(s):\n    \"\"\"You are given a string s.\n    if s[i] "
+    },
+    {
+      "category": "code",
+      "source_row": 83,
+      "tokens": 68,
+      "start": "\ndef starts_one_ends(n):\n    \"\"\"\n    Given a positive intege"
+    },
+    {
+      "category": "code",
+      "source_row": 1,
+      "tokens": 242,
+      "start": "from typing import List\n\n\ndef separate_paren_groups(paren_st"
+    },
+    {
+      "category": "code",
+      "source_row": 94,
+      "tokens": 256,
+      "start": "\n\ndef skjkasdkd(lst):\n    \"\"\"You are given a list of integer"
+    },
+    {
+      "category": "code",
+      "source_row": 2,
+      "tokens": 96,
+      "start": "\n\ndef truncate_number(number: float) -> float:\n    \"\"\" Given"
+    },
+    {
+      "category": "code",
+      "source_row": 71,
+      "tokens": 200,
+      "start": "\ndef triangle_area(a, b, c):\n    '''\n    Given the lengths o"
+    },
+    {
+      "category": "code",
+      "source_row": 138,
+      "tokens": 102,
+      "start": "\ndef is_equal_to_sum_even(n):\n    \"\"\"Evaluate whether the gi"
+    },
+    {
+      "category": "code",
+      "source_row": 54,
+      "tokens": 186,
+      "start": "\n\ndef same_chars(s0: str, s1: str):\n    \"\"\"\n    Check if two"
+    },
+    {
+      "category": "code",
+      "source_row": 11,
+      "tokens": 137,
+      "start": "from typing import List\n\n\ndef string_xor(a: str, b: str) -> "
+    },
+    {
+      "category": "code",
+      "source_row": 39,
+      "tokens": 227,
+      "start": "\n\ndef prime_fib(n: int):\n    \"\"\"\n    prime_fib returns n-th "
+    },
+    {
+      "category": "code",
+      "source_row": 48,
+      "tokens": 127,
+      "start": "\n\ndef is_palindrome(text: str):\n    \"\"\"\n    Checks if given "
+    },
+    {
+      "category": "code",
+      "source_row": 37,
+      "tokens": 204,
+      "start": "\n\ndef sort_even(l: list):\n    \"\"\"This function takes a list "
+    },
+    {
+      "category": "code",
+      "source_row": 52,
+      "tokens": 98,
+      "start": "\n\ndef below_threshold(l: list, t: int):\n    \"\"\"Return True i"
+    },
+    {
+      "category": "code",
+      "source_row": 131,
+      "tokens": 150,
+      "start": "\ndef digits(n):\n    \"\"\"Given a positive integer n, return th"
+    },
+    {
+      "category": "code",
+      "source_row": 97,
+      "tokens": 115,
+      "start": "\ndef multiply(a, b):\n    \"\"\"Complete the function that takes"
+    },
+    {
+      "category": "code",
+      "source_row": 111,
+      "tokens": 256,
+      "start": "\ndef histogram(test):\n    \"\"\"Given a string representing a s"
+    },
+    {
+      "category": "code",
+      "source_row": 145,
+      "tokens": 207,
+      "start": "\ndef order_by_points(nums):\n    \"\"\"\n    Write a function whi"
+    },
+    {
+      "category": "code",
+      "source_row": 23,
+      "tokens": 50,
+      "start": "\n\ndef strlen(string: str) -> int:\n    \"\"\" Return length of g"
+    },
+    {
+      "category": "code",
+      "source_row": 44,
+      "tokens": 132,
+      "start": "\n\ndef change_base(x: int, base: int):\n    \"\"\"Change numerica"
+    },
+    {
+      "category": "code",
+      "source_row": 102,
+      "tokens": 138,
+      "start": "\ndef choose_num(x, y):\n    \"\"\"This function takes two positi"
+    },
+    {
+      "category": "code",
+      "source_row": 92,
+      "tokens": 209,
+      "start": "\ndef any_int(x, y, z):\n    '''\n    Create a function that ta"
+    },
+    {
+      "category": "code",
+      "source_row": 38,
+      "tokens": 184,
+      "start": "\n\ndef encode_cyclic(s: str):\n    \"\"\"\n    returns encoded str"
+    },
+    {
+      "category": "code",
+      "source_row": 36,
+      "tokens": 164,
+      "start": "\n\ndef fizz_buzz(n: int):\n    \"\"\"Return the number of times t"
+    },
+    {
+      "category": "code",
+      "source_row": 50,
+      "tokens": 134,
+      "start": "\n\ndef encode_shift(s: str):\n    \"\"\"\n    returns encoded stri"
+    },
+    {
+      "category": "code",
+      "source_row": 89,
+      "tokens": 188,
+      "start": "\ndef encrypt(s):\n    \"\"\"Create a function encrypt that takes"
+    },
+    {
+      "category": "code",
+      "source_row": 20,
+      "tokens": 256,
+      "start": "from typing import List, Tuple\n\n\ndef find_closest_elements(n"
+    },
+    {
+      "category": "code",
+      "source_row": 9,
+      "tokens": 161,
+      "start": "from typing import List, Tuple\n\n\ndef rolling_max(numbers: Li"
+    },
+    {
+      "category": "code",
+      "source_row": 34,
+      "tokens": 72,
+      "start": "\n\ndef unique(l: list):\n    \"\"\"Return sorted unique elements "
+    },
+    {
+      "category": "code",
+      "source_row": 27,
+      "tokens": 65,
+      "start": "\n\ndef flip_case(string: str) -> str:\n    \"\"\" For a given str"
+    },
+    {
+      "category": "code",
+      "source_row": 129,
+      "tokens": 256,
+      "start": "\ndef minPath(grid, k):\n    \"\"\"\n    Given a grid with N rows "
+    },
+    {
+      "category": "code",
+      "source_row": 90,
+      "tokens": 148,
+      "start": "\ndef next_smallest(lst):\n    \"\"\"\n    You are given a list of"
+    },
+    {
+      "category": "code",
+      "source_row": 25,
+      "tokens": 208,
+      "start": "from typing import List\n\n\ndef factorize(n: int) -> List[int]"
+    },
+    {
+      "category": "code",
+      "source_row": 43,
+      "tokens": 222,
+      "start": "\n\ndef pairs_sum_to_zero(l):\n    \"\"\"\n    pairs_sum_to_zero ta"
+    },
+    {
+      "category": "code",
+      "source_row": 135,
+      "tokens": 152,
+      "start": "\ndef can_arrange(arr):\n    \"\"\"Create a function which return"
+    },
+    {
+      "category": "math",
+      "source_row": 1240,
+      "tokens": 199,
+      "start": "Question: Elly is organizing her books on the new bookcases "
+    },
+    {
+      "category": "math",
+      "source_row": 539,
+      "tokens": 143,
+      "start": "Question: My wife wants to evenly split the check but wants "
+    },
+    {
+      "category": "math",
+      "source_row": 622,
+      "tokens": 256,
+      "start": "Question: Jim has a 20 pack of gum.  He chews 1 piece of gum"
+    },
+    {
+      "category": "math",
+      "source_row": 1119,
+      "tokens": 237,
+      "start": "Question: Amalia, Megan, and Dior divided the home chores so"
+    },
+    {
+      "category": "math",
+      "source_row": 1113,
+      "tokens": 102,
+      "start": "Question: The temperature was 2 degrees Celsius. It dropped "
+    },
+    {
+      "category": "math",
+      "source_row": 284,
+      "tokens": 256,
+      "start": "Question: Alani's family decided that the children should wr"
+    },
+    {
+      "category": "math",
+      "source_row": 960,
+      "tokens": 254,
+      "start": "Question: A pirate crew is digging for buried treasure on th"
+    },
+    {
+      "category": "math",
+      "source_row": 590,
+      "tokens": 215,
+      "start": "Question: Alex is getting ready to attend an event that she "
+    },
+    {
+      "category": "math",
+      "source_row": 476,
+      "tokens": 117,
+      "start": "Question: Sarah went to buy books from the store and spent $"
+    },
+    {
+      "category": "math",
+      "source_row": 60,
+      "tokens": 125,
+      "start": "Question: A basket contains 25 oranges among which 1 is bad,"
+    },
+    {
+      "category": "math",
+      "source_row": 901,
+      "tokens": 247,
+      "start": "Question: Calvin is making soup for his family for dinner. H"
+    },
+    {
+      "category": "math",
+      "source_row": 1103,
+      "tokens": 139,
+      "start": "Question: A jellyfish tank has numerous jellyfish in it. A f"
+    },
+    {
+      "category": "math",
+      "source_row": 12,
+      "tokens": 192,
+      "start": "Question: Carlos is planting a lemon tree. The tree will cos"
+    },
+    {
+      "category": "math",
+      "source_row": 974,
+      "tokens": 165,
+      "start": "Question: Tyler wants to buy a dictionary that costs $18, a "
+    },
+    {
+      "category": "math",
+      "source_row": 674,
+      "tokens": 123,
+      "start": "Question: Mrs. Jameson's bamboo in the backyard grows up to "
+    },
+    {
+      "category": "math",
+      "source_row": 258,
+      "tokens": 148,
+      "start": "Question: Nancy is returning her overdue books to the librar"
+    },
+    {
+      "category": "math",
+      "source_row": 150,
+      "tokens": 246,
+      "start": "Question: Steve and Tim decide to see who can get home from "
+    },
+    {
+      "category": "math",
+      "source_row": 233,
+      "tokens": 157,
+      "start": "Question: There are 36 penguins sunbathing in the snow.  One"
+    },
+    {
+      "category": "math",
+      "source_row": 765,
+      "tokens": 109,
+      "start": "Question: George has 45% more pears than bananas. If George "
+    },
+    {
+      "category": "math",
+      "source_row": 1020,
+      "tokens": 123,
+      "start": "Question: John picks 4 bananas on Wednesday. Then he picks 6"
+    },
+    {
+      "category": "math",
+      "source_row": 1188,
+      "tokens": 97,
+      "start": "Question: Digimon had its 20th anniversary.  When it came ou"
+    },
+    {
+      "category": "math",
+      "source_row": 998,
+      "tokens": 180,
+      "start": "Question: Dylan attended a wedding where there were 100 gues"
+    },
+    {
+      "category": "math",
+      "source_row": 1,
+      "tokens": 74,
+      "start": "Question: A robe takes 2 bolts of blue fiber and half that m"
+    },
+    {
+      "category": "math",
+      "source_row": 1075,
+      "tokens": 184,
+      "start": "Question: Jenny goes to the florist to buy some flowers. Ros"
+    },
+    {
+      "category": "math",
+      "source_row": 213,
+      "tokens": 137,
+      "start": "Question: While at the dollar store, Sloane counts 100 custo"
+    },
+    {
+      "category": "math",
+      "source_row": 422,
+      "tokens": 256,
+      "start": "Question: Bill is signing up for a new streaming service. He"
+    },
+    {
+      "category": "math",
+      "source_row": 223,
+      "tokens": 104,
+      "start": "Question: A company spends $15000 on advertising for a year,"
+    },
+    {
+      "category": "math",
+      "source_row": 558,
+      "tokens": 94,
+      "start": "Question: Timothy's locker is 24 cubic inches. Zack's locker"
+    },
+    {
+      "category": "math",
+      "source_row": 209,
+      "tokens": 178,
+      "start": "Question: Twenty dozen cups cost $1200 less than the total c"
+    },
+    {
+      "category": "math",
+      "source_row": 1127,
+      "tokens": 135,
+      "start": "Question: Rani is obsessed with sports cars. She wonders wha"
+    },
+    {
+      "category": "math",
+      "source_row": 1151,
+      "tokens": 113,
+      "start": "Question: Sid traveled 110 miles in 2 hours. If Sid then tra"
+    },
+    {
+      "category": "math",
+      "source_row": 285,
+      "tokens": 79,
+      "start": "Question: If Ann is 9 years old and her brother is twice her"
+    },
+    {
+      "category": "math",
+      "source_row": 953,
+      "tokens": 256,
+      "start": "Question: Kim sleepwalks, to monitor her sleeping hours, she"
+    },
+    {
+      "category": "math",
+      "source_row": 44,
+      "tokens": 237,
+      "start": "Question: Charlie wants to sell beeswax candles.  For every "
+    },
+    {
+      "category": "math",
+      "source_row": 555,
+      "tokens": 115,
+      "start": "Question: John plans to save money from working.  He gets pa"
+    },
+    {
+      "category": "math",
+      "source_row": 688,
+      "tokens": 136,
+      "start": "Question: John is very tired. He decides to take a nap, but "
+    },
+    {
+      "category": "math",
+      "source_row": 283,
+      "tokens": 212,
+      "start": "Question: Katerina makes designer jewelry.  Her specialty is"
+    },
+    {
+      "category": "math",
+      "source_row": 1290,
+      "tokens": 137,
+      "start": "Question: A small sunflower has 3 dozen seeds and a large su"
+    },
+    {
+      "category": "math",
+      "source_row": 739,
+      "tokens": 180,
+      "start": "Question: Cecelia went to the milk store and found out that "
+    },
+    {
+      "category": "math",
+      "source_row": 337,
+      "tokens": 99,
+      "start": "Question: Luke ate 2 hot dogs. Thomas ate three times more h"
+    },
+    {
+      "category": "math",
+      "source_row": 198,
+      "tokens": 234,
+      "start": "Question: Elaine initially had 20 Pokemon cards. After a mon"
+    },
+    {
+      "category": "math",
+      "source_row": 676,
+      "tokens": 175,
+      "start": "Question: Three people invested $1200 in a joint savings acc"
+    },
+    {
+      "category": "math",
+      "source_row": 1112,
+      "tokens": 134,
+      "start": "Question: Pierre, Paul, and Jacques bought 12 kg of apples. "
+    },
+    {
+      "category": "math",
+      "source_row": 1250,
+      "tokens": 86,
+      "start": "Question: Mitchell is making nachos for his family. He buys "
+    },
+    {
+      "category": "math",
+      "source_row": 659,
+      "tokens": 235,
+      "start": "Question: A pound of almonds costs $10 while a pound of waln"
+    },
+    {
+      "category": "math",
+      "source_row": 802,
+      "tokens": 209,
+      "start": "Question: Bubbles collects stuffed animals. She has three st"
+    },
+    {
+      "category": "math",
+      "source_row": 517,
+      "tokens": 92,
+      "start": "Question: The eighth-grade class held a bake-off. Kelsie mad"
+    },
+    {
+      "category": "math",
+      "source_row": 215,
+      "tokens": 146,
+      "start": "Question: Lori wants to buy a $320.00 pair of shoes and a ma"
+    },
+    {
+      "category": "math",
+      "source_row": 761,
+      "tokens": 95,
+      "start": "Question: Two thirds of Jana's puppies are Pomeranians. One "
+    },
+    {
+      "category": "math",
+      "source_row": 436,
+      "tokens": 134,
+      "start": "Question: Rory makes a cake that weighs 20 ounces. She cuts "
+    },
+    {
+      "category": "math",
+      "source_row": 620,
+      "tokens": 106,
+      "start": "Question: A DVD can be played 1000 times before it breaks. T"
+    },
+    {
+      "category": "math",
+      "source_row": 466,
+      "tokens": 204,
+      "start": "Question: Becky bought 20 apples for 45 cents each and recei"
+    },
+    {
+      "category": "math",
+      "source_row": 687,
+      "tokens": 169,
+      "start": "Question: There is one set of twins and one set of triplets."
+    },
+    {
+      "category": "math",
+      "source_row": 908,
+      "tokens": 106,
+      "start": "Question: Dean has 30 marbles. He gives 1/5  of them to Jami"
+    },
+    {
+      "category": "math",
+      "source_row": 782,
+      "tokens": 195,
+      "start": "Question: Chase and Rider can ride their bikes thrice a day "
+    },
+    {
+      "category": "math",
+      "source_row": 471,
+      "tokens": 186,
+      "start": "Question: There are 30 students in Marissa\u2019s class. Each stu"
+    },
+    {
+      "category": "math",
+      "source_row": 673,
+      "tokens": 76,
+      "start": "Question: Janey has 3 more than twice the number of books th"
+    },
+    {
+      "category": "math",
+      "source_row": 1049,
+      "tokens": 133,
+      "start": "Question: There are 50 books in a small library. Half of the"
+    },
+    {
+      "category": "math",
+      "source_row": 365,
+      "tokens": 82,
+      "start": "Question: There are 6 girls in the park. If there are twice "
+    },
+    {
+      "category": "math",
+      "source_row": 156,
+      "tokens": 138,
+      "start": "Question: The zookeeper feeds all the apes in the zoo. He or"
+    },
+    {
+      "category": "math",
+      "source_row": 497,
+      "tokens": 138,
+      "start": "Question: Paul is driving a car twice a day: in the morning,"
+    },
+    {
+      "category": "math",
+      "source_row": 1009,
+      "tokens": 194,
+      "start": "Question: Brook Hills High School currently enrolls 3000 stu"
+    },
+    {
+      "category": "math",
+      "source_row": 1182,
+      "tokens": 97,
+      "start": "Question: Bob spends $27000 distributed between 3 schools to"
+    },
+    {
+      "category": "math",
+      "source_row": 624,
+      "tokens": 114,
+      "start": "Question: Two sports coaches went shopping together. The bas"
+    },
+    {
+      "category": "math",
+      "source_row": 1015,
+      "tokens": 127,
+      "start": "Question: Anne purchased a box of sweets that contains 15 pa"
+    },
+    {
+      "category": "math",
+      "source_row": 1042,
+      "tokens": 206,
+      "start": "Question: Johnny's dad brought him to watch some horse racin"
+    },
+    {
+      "category": "math",
+      "source_row": 1203,
+      "tokens": 137,
+      "start": "Question: Mattison is 60 inches tall. His two-story house is"
+    },
+    {
+      "category": "math",
+      "source_row": 29,
+      "tokens": 138,
+      "start": "Question: Gloria is shoe shopping when she comes across a pa"
+    },
+    {
+      "category": "math",
+      "source_row": 429,
+      "tokens": 106,
+      "start": "Question: Indras has 6 letters in her name. Her sister's nam"
+    },
+    {
+      "category": "math",
+      "source_row": 1028,
+      "tokens": 100,
+      "start": "Question: Tom buys a bedroom set for $3000.  He sells his ol"
+    },
+    {
+      "category": "math",
+      "source_row": 903,
+      "tokens": 206,
+      "start": "Question: Jo has been making face masks. She can make 4 smal"
+    },
+    {
+      "category": "math",
+      "source_row": 638,
+      "tokens": 193,
+      "start": "Question: In a grocery store, four apples cost $5.20, and th"
+    },
+    {
+      "category": "math",
+      "source_row": 101,
+      "tokens": 157,
+      "start": "Question: Solo has to read 4 pages from his Science textbook"
+    },
+    {
+      "category": "math",
+      "source_row": 486,
+      "tokens": 74,
+      "start": "Question: James runs 12 miles a day for 5 days a week.  If h"
+    },
+    {
+      "category": "math",
+      "source_row": 771,
+      "tokens": 137,
+      "start": "Question: Bennet is a farmer. He sells 20 of his eggplants f"
+    },
+    {
+      "category": "prose",
+      "source_row": 85,
+      "tokens": 256,
+      "start": "The sections of the hypothetical infinite filter are made of"
+    },
+    {
+      "category": "prose",
+      "source_row": 145,
+      "tokens": 256,
+      "start": "As the nominations for the 72nd Academy Awards approached , "
+    },
+    {
+      "category": "prose",
+      "source_row": 118,
+      "tokens": 256,
+      "start": "According to Stevens , in one of his first games as head coa"
+    },
+    {
+      "category": "prose",
+      "source_row": 65,
+      "tokens": 256,
+      "start": "On July 15 , the JMA estimated that a tropical depression fo"
+    },
+    {
+      "category": "prose",
+      "source_row": 131,
+      "tokens": 256,
+      "start": "The shooting script features a scene in Angela 's car in whi"
+    },
+    {
+      "category": "prose",
+      "source_row": 96,
+      "tokens": 256,
+      "start": "In mid @-@ 1941 , the Royal Armoured Corps in Britain create"
+    },
+    {
+      "category": "prose",
+      "source_row": 64,
+      "tokens": 256,
+      "start": "A tropical disturbance persisted in the monsoon trough north"
+    },
+    {
+      "category": "prose",
+      "source_row": 58,
+      "tokens": 256,
+      "start": "The album includes \" Fuiste T\u00fa \" , a duet with Guatemalan si"
+    },
+    {
+      "category": "prose",
+      "source_row": 125,
+      "tokens": 256,
+      "start": "According to Patti Bellantoni , colors are used symbolically"
+    },
+    {
+      "category": "prose",
+      "source_row": 81,
+      "tokens": 256,
+      "start": "Lesnar continued to aggressively pursue the WWE title despit"
+    },
+    {
+      "category": "prose",
+      "source_row": 146,
+      "tokens": 256,
+      "start": "In February 2000 , American Beauty was nominated for eight A"
+    },
+    {
+      "category": "prose",
+      "source_row": 113,
+      "tokens": 256,
+      "start": "San Lorenzo Colossal Head 8 ( also known as San Lorenzo Monu"
+    },
+    {
+      "category": "prose",
+      "source_row": 151,
+      "tokens": 256,
+      "start": "The film was the final production and release of the Thanhou"
+    },
+    {
+      "category": "prose",
+      "source_row": 163,
+      "tokens": 256,
+      "start": "As of the 2010 Malaysian census , the population of the town"
+    },
+    {
+      "category": "prose",
+      "source_row": 42,
+      "tokens": 256,
+      "start": "The most significant benefit of the use of the technique is "
+    },
+    {
+      "category": "prose",
+      "source_row": 51,
+      "tokens": 256,
+      "start": "Pound 's editorial choices were based on what he saw as the "
+    },
+    {
+      "category": "prose",
+      "source_row": 62,
+      "tokens": 256,
+      "start": "Throughout January 17 the tropical storm would again oscilla"
+    },
+    {
+      "category": "prose",
+      "source_row": 72,
+      "tokens": 256,
+      "start": "Political conflicts in Vienna delayed Austria 's entry into "
+    },
+    {
+      "category": "prose",
+      "source_row": 112,
+      "tokens": 256,
+      "start": "San Lorenzo Colossal Head 7 ( also known as San Lorenzo Monu"
+    },
+    {
+      "category": "prose",
+      "source_row": 159,
+      "tokens": 256,
+      "start": "Following this , the band set out to record 18 tracks and wo"
+    },
+    {
+      "category": "prose",
+      "source_row": 144,
+      "tokens": 256,
+      "start": "Turan cited Ball 's lack of constraint when writing the film"
+    },
+    {
+      "category": "prose",
+      "source_row": 97,
+      "tokens": 256,
+      "start": "The next assignment , Operation Ironclad , was the invasion "
+    },
+    {
+      "category": "prose",
+      "source_row": 156,
+      "tokens": 256,
+      "start": "The Apprentice Boys ' parade is an annual celebration by uni"
+    },
+    {
+      "category": "prose",
+      "source_row": 142,
+      "tokens": 256,
+      "start": "Writing in Variety , Todd McCarthy said the cast ensemble \" "
+    },
+    {
+      "category": "prose",
+      "source_row": 141,
+      "tokens": 256,
+      "start": "American Beauty was released on VHS on May 9 , 2000 , and on"
+    },
+    {
+      "category": "prose",
+      "source_row": 56,
+      "tokens": 246,
+      "start": "The operation did not include soldiers to handle the evacuat"
+    },
+    {
+      "category": "prose",
+      "source_row": 129,
+      "tokens": 256,
+      "start": "Jinks and Cohen involved Ball throughout the film 's develop"
+    },
+    {
+      "category": "prose",
+      "source_row": 150,
+      "tokens": 250,
+      "start": "Experts disagree about the number of species in the genus At"
+    },
+    {
+      "category": "prose",
+      "source_row": 104,
+      "tokens": 256,
+      "start": "There were several variants of the Tetrarch design . The fir"
+    },
+    {
+      "category": "prose",
+      "source_row": 76,
+      "tokens": 256,
+      "start": "For the French , the survival of the Corps Mortier seemed no"
+    },
+    {
+      "category": "prose",
+      "source_row": 175,
+      "tokens": 243,
+      "start": "Work in Gibraltar began immediately under Commander Geoffrey"
+    },
+    {
+      "category": "prose",
+      "source_row": 77,
+      "tokens": 256,
+      "start": "The loss of Schmitt was a significant blow to the Austrian m"
+    },
+    {
+      "category": "prose",
+      "source_row": 3,
+      "tokens": 256,
+      "start": "The progress of Fus\u014d 's construction , while the IJN waited "
+    },
+    {
+      "category": "prose",
+      "source_row": 94,
+      "tokens": 256,
+      "start": "The prototype of the Light Tank Mk VII ( A17 ) , nicknamed '"
+    },
+    {
+      "category": "prose",
+      "source_row": 122,
+      "tokens": 256,
+      "start": "When Lester is caught masturbating by Carolyn , his angry re"
+    },
+    {
+      "category": "prose",
+      "source_row": 173,
+      "tokens": 256,
+      "start": "In early June 1940 , about 13 @,@ 500 evacuees were shipped "
+    },
+    {
+      "category": "prose",
+      "source_row": 32,
+      "tokens": 256,
+      "start": "Writing in the American literary magazine Salmagundi , Alvin"
+    },
+    {
+      "category": "prose",
+      "source_row": 103,
+      "tokens": 256,
+      "start": "The squadron retrieved all of the remaining Tetrarchs and ad"
+    },
+    {
+      "category": "prose",
+      "source_row": 73,
+      "tokens": 256,
+      "start": "Klenau 's victory was a singular success . On 14 October Mac"
+    },
+    {
+      "category": "prose",
+      "source_row": 89,
+      "tokens": 256,
+      "start": "This episode marks the return of Jenna @-@ Louise Coleman , "
+    },
+    {
+      "category": "prose",
+      "source_row": 70,
+      "tokens": 256,
+      "start": "In October , the JTWC classified Tropical Depression 18W ear"
+    },
+    {
+      "category": "prose",
+      "source_row": 83,
+      "tokens": 256,
+      "start": "Lesnar returned on the January 28 , 2013 episode of Raw , co"
+    },
+    {
+      "category": "prose",
+      "source_row": 105,
+      "tokens": 256,
+      "start": "The boulders were transported over 150 kilometres ( 93 mi ) "
+    },
+    {
+      "category": "prose",
+      "source_row": 171,
+      "tokens": 222,
+      "start": "When the remains of a Commonwealth soldier from the First or"
+    },
+    {
+      "category": "prose",
+      "source_row": 15,
+      "tokens": 256,
+      "start": "The powerful hurricane moved over or near several islands in"
+    },
+    {
+      "category": "prose",
+      "source_row": 20,
+      "tokens": 256,
+      "start": "At 03 : 00 , 1 September , the 9th Infantry Regiment ordered"
+    },
+    {
+      "category": "prose",
+      "source_row": 110,
+      "tokens": 256,
+      "start": "San Lorenzo Colossal Head 5 is also known as San Lorenzo Mon"
+    },
+    {
+      "category": "prose",
+      "source_row": 116,
+      "tokens": 256,
+      "start": "La Venta Monument 4 measures 2 @.@ 26 metres ( 7 @.@ 4 ft ) "
+    },
+    {
+      "category": "prose",
+      "source_row": 152,
+      "tokens": 256,
+      "start": "Derry City lies near the border between Northern Ireland and"
+    },
+    {
+      "category": "prose",
+      "source_row": 18,
+      "tokens": 231,
+      "start": "From the outbreak of the Korean War and the invasion of Sout"
+    },
+    {
+      "category": "prose",
+      "source_row": 47,
+      "tokens": 256,
+      "start": "Prior to the 2011 season , Kershaw visited Zambia with his w"
+    },
+    {
+      "category": "prose",
+      "source_row": 54,
+      "tokens": 256,
+      "start": "Planning began in earnest as the ships got underway , with a"
+    },
+    {
+      "category": "prose",
+      "source_row": 99,
+      "tokens": 256,
+      "start": "The commander of the Tetrarch made his report , and was then"
+    },
+    {
+      "category": "prose",
+      "source_row": 28,
+      "tokens": 256,
+      "start": "The turret was first used in naval combat on the USS Monitor"
+    },
+    {
+      "category": "prose",
+      "source_row": 147,
+      "tokens": 248,
+      "start": "Soon after his return to the United States , Gore reentered "
+    },
+    {
+      "category": "prose",
+      "source_row": 27,
+      "tokens": 256,
+      "start": "The calibre and weight of guns could only increase so far . "
+    },
+    {
+      "category": "prose",
+      "source_row": 41,
+      "tokens": 256,
+      "start": "In a developing cyclone , the technique takes advantage of t"
+    },
+    {
+      "category": "prose",
+      "source_row": 31,
+      "tokens": 256,
+      "start": "Critics such as Malcolm Cowley and Delmore Schwartz describe"
+    },
+    {
+      "category": "prose",
+      "source_row": 10,
+      "tokens": 256,
+      "start": "Shortages of aircraft and serviceability problems greatly re"
+    },
+    {
+      "category": "prose",
+      "source_row": 117,
+      "tokens": 256,
+      "start": "On April 3 , Brad Stevens and the Butler Bulldogs faced off "
+    },
+    {
+      "category": "prose",
+      "source_row": 135,
+      "tokens": 256,
+      "start": "The production selected two adjacent properties on the Warne"
+    },
+    {
+      "category": "prose",
+      "source_row": 140,
+      "tokens": 256,
+      "start": "A shot where Lester and Ricky share a cannabis joint behind "
+    },
+    {
+      "category": "prose",
+      "source_row": 115,
+      "tokens": 256,
+      "start": "La Venta Monument 2 measures 1 @.@ 63 metres ( 5 @.@ 3 ft ) "
+    },
+    {
+      "category": "prose",
+      "source_row": 127,
+      "tokens": 256,
+      "start": "Lester 's fantasies are emphasized by slow- and repetitive @"
+    },
+    {
+      "category": "prose",
+      "source_row": 45,
+      "tokens": 256,
+      "start": "Kershaw made his fifth straight opening day start in 2015 , "
+    },
+    {
+      "category": "prose",
+      "source_row": 95,
+      "tokens": 256,
+      "start": "The Tetrarchs remained in Britain , and would probably have "
+    },
+    {
+      "category": "prose",
+      "source_row": 71,
+      "tokens": 256,
+      "start": "Within the North @-@ western Pacific Ocean , both the Japan "
+    },
+    {
+      "category": "prose",
+      "source_row": 24,
+      "tokens": 256,
+      "start": "At 09 : 35 September 2 , while the North Koreans were attemp"
+    },
+    {
+      "category": "prose",
+      "source_row": 33,
+      "tokens": 256,
+      "start": "Many temnospondyls are much larger than living amphibians , "
+    },
+    {
+      "category": "prose",
+      "source_row": 11,
+      "tokens": 256,
+      "start": "Ise was attacked by 80 @-@ odd aircraft from the fourth wave"
+    },
+    {
+      "category": "prose",
+      "source_row": 57,
+      "tokens": 256,
+      "start": "Weeks before the release of Independiente , Arjona issued a "
+    },
+    {
+      "category": "prose",
+      "source_row": 157,
+      "tokens": 256,
+      "start": "The Irish Republican Army ( IRA ) had been inactive militari"
+    },
+    {
+      "category": "prose",
+      "source_row": 166,
+      "tokens": 256,
+      "start": "As the war continued , Ware and others became concerned abou"
+    },
+    {
+      "category": "prose",
+      "source_row": 176,
+      "tokens": 256,
+      "start": "Rossen filmed The Hustler over six weeks , entirely in New Y"
+    },
+    {
+      "category": "prose",
+      "source_row": 67,
+      "tokens": 256,
+      "start": "The typhoon first affected the Ryukyu Islands of Japan . On "
+    },
+    {
+      "category": "chat",
+      "source_row": 449,
+      "tokens": 256,
+      "start": "User: What kind of cars are good for families with 3 small c"
+    },
+    {
+      "category": "chat",
+      "source_row": 1729,
+      "tokens": 152,
+      "start": "User: What is the most popular sport in the UK?\nAssistant: F"
+    },
+    {
+      "category": "chat",
+      "source_row": 660,
+      "tokens": 187,
+      "start": "User: What is the difference between tennis shoes and sandal"
+    },
+    {
+      "category": "chat",
+      "source_row": 1531,
+      "tokens": 256,
+      "start": "User: Why are there so many rules about table manners?\nAssis"
+    },
+    {
+      "category": "chat",
+      "source_row": 1345,
+      "tokens": 233,
+      "start": "User: What are the ten tallest buildings in the world?\nAssis"
+    },
+    {
+      "category": "chat",
+      "source_row": 83,
+      "tokens": 150,
+      "start": "User: What is the English Premier League?\nAssistant: The Eng"
+    },
+    {
+      "category": "chat",
+      "source_row": 1051,
+      "tokens": 180,
+      "start": "User: why is american football the most poplar sport in the "
+    },
+    {
+      "category": "chat",
+      "source_row": 750,
+      "tokens": 253,
+      "start": "User: What are Salesforce's Inc current state and challenges"
+    },
+    {
+      "category": "chat",
+      "source_row": 1315,
+      "tokens": 141,
+      "start": "User: In what ways can having children improve your quality "
+    },
+    {
+      "category": "chat",
+      "source_row": 960,
+      "tokens": 195,
+      "start": "User: How do you cook beef short ribs?\nAssistant: I prefer t"
+    },
+    {
+      "category": "chat",
+      "source_row": 1439,
+      "tokens": 212,
+      "start": "User: Q: What do I do if I get a rash or other reaction to h"
+    },
+    {
+      "category": "chat",
+      "source_row": 1552,
+      "tokens": 256,
+      "start": "User: What is the key to longevity?\nAssistant: Researchers a"
+    },
+    {
+      "category": "chat",
+      "source_row": 1685,
+      "tokens": 165,
+      "start": "User: What is CrossFit?\nAssistant: CrossFit is a workout pro"
+    },
+    {
+      "category": "chat",
+      "source_row": 383,
+      "tokens": 256,
+      "start": "User: Why should people consider going on holiday in Henley "
+    },
+    {
+      "category": "chat",
+      "source_row": 1507,
+      "tokens": 256,
+      "start": "User: Which movie do you like the most and why do you like i"
+    },
+    {
+      "category": "chat",
+      "source_row": 1106,
+      "tokens": 256,
+      "start": "User: What are some of the oldest civilizations starting?\nAs"
+    },
+    {
+      "category": "chat",
+      "source_row": 845,
+      "tokens": 256,
+      "start": "User: What are some creative inspirations for a beginner pho"
+    },
+    {
+      "category": "chat",
+      "source_row": 715,
+      "tokens": 161,
+      "start": "User: Who is the greater footballer of all time?\nAssistant: "
+    },
+    {
+      "category": "chat",
+      "source_row": 579,
+      "tokens": 181,
+      "start": "User: Name reasons why it is important for young girls to pl"
+    },
+    {
+      "category": "chat",
+      "source_row": 500,
+      "tokens": 256,
+      "start": "User: What is the philosophy of the movie Up?\nAssistant: Ell"
+    },
+    {
+      "category": "chat",
+      "source_row": 1716,
+      "tokens": 138,
+      "start": "User: Why do people like to buy Apple products?\nAssistant: M"
+    },
+    {
+      "category": "chat",
+      "source_row": 699,
+      "tokens": 256,
+      "start": "User: My wife and I have two kids: one boy, age 4, and one g"
+    },
+    {
+      "category": "chat",
+      "source_row": 1789,
+      "tokens": 175,
+      "start": "User: Write about a sport which is always interesting and ca"
+    },
+    {
+      "category": "chat",
+      "source_row": 710,
+      "tokens": 253,
+      "start": "User: Why do people visit the national parks?\nAssistant: The"
+    },
+    {
+      "category": "chat",
+      "source_row": 1528,
+      "tokens": 198,
+      "start": "User: What are the common area of property maintenance that "
+    },
+    {
+      "category": "chat",
+      "source_row": 647,
+      "tokens": 188,
+      "start": "User: How do I maintain friendships?\nAssistant: Friendships "
+    },
+    {
+      "category": "chat",
+      "source_row": 1881,
+      "tokens": 203,
+      "start": "User: Where is a good place to go on holiday in Cornwall, En"
+    },
+    {
+      "category": "chat",
+      "source_row": 576,
+      "tokens": 142,
+      "start": "User: What is an option in finance?\nAssistant: In finance, a"
+    },
+    {
+      "category": "chat",
+      "source_row": 602,
+      "tokens": 173,
+      "start": "User: Why to people lift their trucks?\nAssistant: When peopl"
+    },
+    {
+      "category": "chat",
+      "source_row": 1574,
+      "tokens": 190,
+      "start": "User: Where can I ride roller coasters in the united states?"
+    },
+    {
+      "category": "chat",
+      "source_row": 28,
+      "tokens": 157,
+      "start": "User: What types of sport fish do most anglers target in New"
+    },
+    {
+      "category": "chat",
+      "source_row": 1118,
+      "tokens": 169,
+      "start": "User: Where do the Kardashians live?\nAssistant: The Kardashi"
+    },
+    {
+      "category": "chat",
+      "source_row": 1380,
+      "tokens": 192,
+      "start": "User: Why do people like the Grateful Dead?\nAssistant: For m"
+    },
+    {
+      "category": "chat",
+      "source_row": 1192,
+      "tokens": 256,
+      "start": "User: Why is film photography popular again?\nAssistant: Film"
+    },
+    {
+      "category": "chat",
+      "source_row": 1694,
+      "tokens": 213,
+      "start": "User: What is a geodetic system?\nAssistant: A geodetic datum"
+    },
+    {
+      "category": "chat",
+      "source_row": 1807,
+      "tokens": 256,
+      "start": "User: What is IMPS?\nAssistant: Immediate Payment Service (IM"
+    },
+    {
+      "category": "chat",
+      "source_row": 526,
+      "tokens": 256,
+      "start": "User: What is the difference between a coastal cruising and "
+    },
+    {
+      "category": "chat",
+      "source_row": 844,
+      "tokens": 256,
+      "start": "User: What are the main components of a drum set?\nAssistant:"
+    },
+    {
+      "category": "chat",
+      "source_row": 1787,
+      "tokens": 172,
+      "start": "User: Explain Ionizing radiation as a twelve years old kid.\n"
+    },
+    {
+      "category": "chat",
+      "source_row": 535,
+      "tokens": 177,
+      "start": "User: How is it that some high net-worth individuals are abl"
+    },
+    {
+      "category": "chat",
+      "source_row": 1541,
+      "tokens": 256,
+      "start": "User: Explain telephone numbering system of Russia ?\nAssista"
+    },
+    {
+      "category": "chat",
+      "source_row": 1838,
+      "tokens": 155,
+      "start": "User: What is core banking?\nAssistant: Core banking is a ban"
+    },
+    {
+      "category": "chat",
+      "source_row": 862,
+      "tokens": 256,
+      "start": "User: Where can I go to request an absentee ballot for an up"
+    },
+    {
+      "category": "chat",
+      "source_row": 1047,
+      "tokens": 225,
+      "start": "User: Any tips for figuring out where to enter the water whe"
+    },
+    {
+      "category": "chat",
+      "source_row": 1264,
+      "tokens": 244,
+      "start": "User: Why do home power outages occur?\nAssistant: Power outa"
+    },
+    {
+      "category": "chat",
+      "source_row": 610,
+      "tokens": 252,
+      "start": "User: How do you make a peanut butter and jelly sandwich?\nAs"
+    },
+    {
+      "category": "chat",
+      "source_row": 1423,
+      "tokens": 256,
+      "start": "User: Tell me whether these are Indian states or not: Karnat"
+    },
+    {
+      "category": "chat",
+      "source_row": 436,
+      "tokens": 256,
+      "start": "User: Create a 5 day itinerary for a trip to Japan. Include "
+    },
+    {
+      "category": "chat",
+      "source_row": 51,
+      "tokens": 144,
+      "start": "User: What makes for a good photograph?\nAssistant: There are"
+    },
+    {
+      "category": "chat",
+      "source_row": 360,
+      "tokens": 167,
+      "start": "User: What is the Shy Plant?\nAssistant: The scientific name "
+    },
+    {
+      "category": "chat",
+      "source_row": 472,
+      "tokens": 229,
+      "start": "User: Types of Treaking ?\nAssistant: 1) Tea house trek, know"
+    },
+    {
+      "category": "chat",
+      "source_row": 284,
+      "tokens": 224,
+      "start": "User: what are the benefit of meditation?\nAssistant: Meditat"
+    },
+    {
+      "category": "chat",
+      "source_row": 1328,
+      "tokens": 200,
+      "start": "User: Write a story with the theme \"Be wise when you speak.\""
+    },
+    {
+      "category": "chat",
+      "source_row": 132,
+      "tokens": 256,
+      "start": "User: what is one good example on a hackathon project for a "
+    },
+    {
+      "category": "chat",
+      "source_row": 46,
+      "tokens": 178,
+      "start": "User: Where to find the best croissant in San Francisco?\nAss"
+    },
+    {
+      "category": "chat",
+      "source_row": 368,
+      "tokens": 237,
+      "start": "User: Why is the World Cup the best sporting competition?\nAs"
+    },
+    {
+      "category": "chat",
+      "source_row": 306,
+      "tokens": 174,
+      "start": "User: What is the meaning of life?\nAssistant: The meaning of"
+    },
+    {
+      "category": "chat",
+      "source_row": 190,
+      "tokens": 129,
+      "start": "User: Why do people have children?\nAssistant: There are many"
+    },
+    {
+      "category": "chat",
+      "source_row": 21,
+      "tokens": 230,
+      "start": "User: What are the types of RVs?\nAssistant: RV is an abbrevi"
+    },
+    {
+      "category": "chat",
+      "source_row": 30,
+      "tokens": 256,
+      "start": "User: Explain how new technologies, like LLMs and ChatGPT, m"
+    },
+    {
+      "category": "chat",
+      "source_row": 1563,
+      "tokens": 256,
+      "start": "User: Why are drums so important to music, and what this app"
+    },
+    {
+      "category": "chat",
+      "source_row": 617,
+      "tokens": 256,
+      "start": "User: What is the successor liability and can you give me so"
+    },
+    {
+      "category": "chat",
+      "source_row": 507,
+      "tokens": 256,
+      "start": "User: Write do's and don'ts for handling a PR crisis. Make t"
+    },
+    {
+      "category": "chat",
+      "source_row": 869,
+      "tokens": 256,
+      "start": "User: Write a story about getting stuck on a train\nAssistant"
+    },
+    {
+      "category": "chat",
+      "source_row": 1586,
+      "tokens": 240,
+      "start": "User: What's the best way to learn something?\nAssistant: Lea"
+    },
+    {
+      "category": "chat",
+      "source_row": 98,
+      "tokens": 212,
+      "start": "User: Plan a weekend long vacation to Madrid, and mention mu"
+    },
+    {
+      "category": "chat",
+      "source_row": 137,
+      "tokens": 256,
+      "start": "User: Write an essay describing why baseball should be consi"
+    },
+    {
+      "category": "chat",
+      "source_row": 104,
+      "tokens": 153,
+      "start": "User: Why do people like to travel?\nAssistant: There are man"
+    },
+    {
+      "category": "chat",
+      "source_row": 1215,
+      "tokens": 256,
+      "start": "User: What is the best modern motorcycle for a beginning rid"
+    },
+    {
+      "category": "chat",
+      "source_row": 409,
+      "tokens": 241,
+      "start": "User: What was the purpose of Major League Baseball's rule c"
+    },
+    {
+      "category": "chat",
+      "source_row": 299,
+      "tokens": 157,
+      "start": "User: Why are sports so popular?\nAssistant: Sports are popul"
+    },
+    {
+      "category": "chat",
+      "source_row": 1846,
+      "tokens": 177,
+      "start": "User: Which is better, a stock option or Restricted Stock Un"
+    },
+    {
+      "category": "chat",
+      "source_row": 1504,
+      "tokens": 137,
+      "start": "User: How to take care of a horse?\nAssistant: Taking care of"
+    },
+    {
+      "category": "chat",
+      "source_row": 1058,
+      "tokens": 256,
+      "start": "User: What is meant by \"dual federalism,\" and how is it diff"
+    },
+    {
+      "category": "chat",
+      "source_row": 192,
+      "tokens": 127,
+      "start": "User: What are common executive roles at large companies?\nAs"
+    }
+  ]
+}

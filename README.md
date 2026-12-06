@@ -14,7 +14,7 @@ bigger hardware.
 |---|---|---|
 | 1 | How compressible are the weights, and how fast do they decode (CPU and GPU)? | done, see findings below |
 | 1b | Can anything beat the lossless floor? | done, see findings below |
-| 2 | How predictable is routing, and how well does an expert cache work? | not started |
+| 2 | How predictable is routing, and how well does an expert cache work? | done, see findings below |
 | 3 | Working prototype: compressed experts + on-demand cache, bit-exact | not started |
 
 ## Target hardware
@@ -473,3 +473,86 @@ Limits:
   be modified.
 - Idea 3 does not test similarity up to a reordering of neurons.
 - OLMoE only.
+
+## Phase 2: routing traces and cache simulation
+
+```bash
+.venv/bin/python experiments/phase2_trace.py --quick     # 32 prompts, 64 tokens each (GPU)
+.venv/bin/python experiments/phase2_trace.py             # 300 prompts, 256 tokens each (GPU, under a minute)
+.venv/bin/python experiments/phase2_analyze.py [--quick] # CPU only, under a minute
+```
+
+`phase2_trace.py` runs OLMoE (BF16, on the GPU, one prompt per forward pass)
+over 75 texts each of code (HumanEval), math (GSM8K), prose (WikiText-2) and
+chat-style question and answer (Dolly), 60,530 tokens in all, and records the
+8 experts chosen at each of the 16 layers. The traces are in
+`results/phase2_traces.npz` (5.5 MB), so the analysis can be re-run without a
+GPU. Routing was checked to be identical across two runs.
+
+`phase2_analyze.py` splits the prompts in two halves: one to fit the fixed hot
+set and the layer predictor, the other to report on. The cache holds
+decompressed experts (one expert of one layer, 12.6 MB, is the unit; there are
+1,024) and is driven token by token, layer by layer, as in generation.
+Tables are in `results/phase2_table.md`.
+
+![cache hit rate](results/phase2_cache.png)
+
+(The LFU line is hidden under the fixed hot set line: they differ by less
+than 0.2 points.)
+
+| cache size, experts | % of experts | expert memory in total | LRU hit rate | LFU | fixed hot set | best possible | misses per token (LRU) |
+|---|---|---|---|---|---|---|---|
+| 128 | 12.5 | 10.2 GB | 27% | 25% | 25% | 58% | 93 |
+| 256 | 25 | 11.8 GB | 53% | 41% | 41% | 76% | 60 |
+| 339 (break-even) | 33 | 12.9 GB | 63% | 50% | 50% | 83% | 47 |
+| 512 | 50 | 15.1 GB | 78% | 66% | 66% | 92% | 28 |
+| 768 | 75 | 18.3 GB | 94% | 86% | 86% | 98% | 7 |
+
+### Findings
+
+1. **Negative: on OLMoE the cache does not pay.** At the break-even size
+   (339 experts, where compressed experts plus the cache use as much memory
+   as the plain model, 12.9 GB) LRU serves 63% of requests. The other 37% are
+   47 decompressions per token: about 38 ms per token with the GPU decoder or
+   95 ms with 8 CPU threads, by the Phase 1 fetch times. Saving 1 GB (256
+   experts cached) costs 60 decompressions per token.
+2. **Expert use is only mildly uneven.** Over all prompts the most used third
+   of experts take half of all uses; 826 of 1,024 are needed to cover 90%.
+   Every expert was used. Per layer, the effective number of experts in use is
+   58 of 64.
+
+   ![usage concentration](results/phase2_usage.png)
+3. **A single kind of work is more concentrated.** Code alone: the top 8
+   experts of a layer take 49% of uses (25% over all prompts), 131 experts
+   cover half of all uses, and LRU at break-even reaches 75%. Math 66%, prose
+   57%, chat 57%.
+4. **Consecutive tokens share experts, but not enough.** A token reuses 40% of
+   the previous token's experts in the same layer (16% if tokens are
+   shuffled), highest in layers 4 to 8 (46 to 48%). 64% were used within the
+   previous 4 tokens. Beyond 16 tokens the reuse is no higher than in
+   shuffled text: the locality is short-range.
+5. **LRU beats LFU by 13 points at break-even**, and LFU is no better than a
+   fixed set of the most used experts. Recency matters more than frequency
+   here.
+6. **The best possible policy reaches 83% at break-even**, 20 points above
+   LRU. Even with perfect knowledge of the future that is 22 decompressions
+   per token.
+7. **Layer N predicts layer N+1 fairly well.** From the 8 experts chosen in
+   one layer, a table of co-occurrence counts names 56% of the next layer's 8
+   experts in 8 guesses, 77% in 16 and 92% in 32 (the most used experts give
+   25%, 41% and 66%). This is what prefetching in Phase 3 would use; it turns
+   misses into background work but does not reduce them.
+
+Limits:
+
+- OLMoE activates 8 of 64 experts per layer (12.5%). Qwen3.8-Flash-Next
+  activates 10 of 512 (2%), so its routing may be far more concentrated.
+  These results do not transfer; that model's routing has not been measured.
+- The cost per token uses Phase 1 fetch times for one expert at a time,
+  not measured during inference. Batched decoding could be cheaper.
+- Batch size 1 generation only. Processing a long prompt in one pass needs
+  the union of experts over all its tokens at each layer, which is nearly all
+  of them.
+- Texts are run with their reference continuations, not the model's own
+  generations. 300 prompts, 256 tokens at most.
+

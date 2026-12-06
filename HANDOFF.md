@@ -38,7 +38,7 @@ meaningful memory without changing model outputs, and what it costs in speed.
 | Phase 1: compressibility (CPU) | done, results in `results/phase1_*` |
 | Phase 1: re-run on the 4090 PC, GPU codec speeds, real `dfloat11` run | done, results in `results/phase1_gpu_*` |
 | Phase 1b: ideas beyond the lossless floor | done, results in `results/phase1b_*`, findings in the README |
-| Phase 2: routing traces and cache simulation | **not started** |
+| Phase 2: routing traces and cache simulation | done on OLMoE, results in `results/phase2_*`, findings in the README (negative: 63% LRU hit rate at break-even). Not done for Qwen3.8-Flash-Next |
 | Phase 3: working prototype and benchmarks | **not started** |
 
 All work so far is on branch `ccr-344cc9d5-tkxqip`; the default branch is
