@@ -13,6 +13,7 @@ bigger hardware.
 | Phase | Question | Status |
 |---|---|---|
 | 1 | How compressible are the weights, and how fast do they decode (CPU and GPU)? | done, see findings below |
+| 1b | Can anything beat the lossless floor? | script written, not yet run in full |
 | 2 | How predictable is routing, and how well does an expert cache work? | not started |
 | 3 | Working prototype: compressed experts + on-demand cache, bit-exact | not started |
 
@@ -401,3 +402,36 @@ backend.
 Both are read from a memory-mapped cache file (previous section) instead of
 being held in process memory or permanently in VRAM. On the 4090 this leaves
 VRAM for the non-expert weights and the cache of decoded experts.
+
+## Phase 1b: beyond the lossless floor
+
+```bash
+.venv/bin/python experiments/phase1b_beyond_lossless.py --quick   # 4 tensors, layer 0 -> results/phase1b_quick_*
+.venv/bin/python experiments/phase1b_beyond_lossless.py           # 24 tensors, layers 0,5,10,15 -> results/phase1b_*
+.venv/bin/python experiments/phase1b_beyond_lossless.py --tensors 96 --layers all
+```
+
+No inference and no GPU needed. Tests three ideas on the expert weights:
+
+- **Idea 1, entropy-coded uniform quantization.** Quantizes to a uniform grid
+  (step swept from 0.15 to 1.25 row standard deviations), Huffman-codes the
+  result, and compares bits per weight against relative weight MSE with NF4
+  and row-max int4/int8. The summary reports how many bits the uniform grid
+  needs to match NF4's error, and how much lower its error is at 4 bits.
+  Weight MSE is a proxy: a real claim needs perplexity on the quantized model.
+- **Idea 3, shared component across experts.** Per layer and projection:
+  cosine similarity between experts, variance explained by the mean expert
+  and by the top shared components (against the value expected for
+  independent experts), and whether another expert's exponent at the same
+  position lowers the exponent entropy.
+- **Idea 4, context modelling.** Conditional entropy of the BF16 exponent,
+  the NF4 code and the uniform-grid code given the left or upper neighbour,
+  the row and column scale, and a per-tensor table.
+
+Outputs: `phase1b_table.md`, `phase1b_ecsq.csv`, `phase1b_cross_expert.csv`,
+`phase1b_context.csv`, `phase1b.json`, `phase1b_rd.png`.
+
+### Findings
+
+Not yet run in full. Run the default command, then write the findings here,
+including negative results.
