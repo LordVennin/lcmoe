@@ -22,6 +22,7 @@ meaningful memory without changing model outputs, and what it costs in speed.
 | Repo scaffold, pinned requirements, README | done |
 | Phase 1: compressibility (CPU) | done, results in `results/phase1_*` |
 | Phase 1: GPU codec speeds, real `dfloat11` run | **not done** (no GPU was available) |
+| Phase 1b: ideas beyond the lossless floor | **script written, not run in full**: run `experiments/phase1b_beyond_lossless.py`, write findings in the README |
 | Phase 2: routing traces and cache simulation | **not started** |
 | Phase 3: working prototype and benchmarks | **not started** |
 
