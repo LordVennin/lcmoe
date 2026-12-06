@@ -19,7 +19,8 @@ DEFAULT_MODEL_DIR = REPO / "models" / "OLMoE-1B-7B-0924"
 SEED = 0
 
 _LIBS = ["numpy", "torch", "transformers", "safetensors", "zstandard", "lz4",
-         "pandas", "matplotlib", "psutil", "dfloat11"]
+         "pandas", "matplotlib", "psutil", "dfloat11",
+         "cupy-cuda13x", "nvidia-nvcomp-cu13", "bitsandbytes", "accelerate"]
 
 
 def set_seed(seed: int = SEED) -> None:

@@ -25,9 +25,10 @@ uv pip install --python .venv/bin/python -r requirements.txt
 .venv/bin/hf download allenai/OLMoE-1B-7B-0924 --local-dir models/OLMoE-1B-7B-0924
 ```
 
-`requirements.txt` pins the CPU build of torch, because the first runs were
-on a machine without a GPU. On a CUDA machine follow the comment at the top of
-that file.
+`requirements.txt` pins the CUDA build of torch (2.15.0, CUDA 13.2), frozen
+from the RTX 4090 machine the GPU work runs on. The original Phase 1 results
+were produced with the CPU build (`torch==2.15.0+cpu`) on a machine without a
+GPU; all other pins are unchanged.
 
 ## Layout
 

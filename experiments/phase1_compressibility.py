@@ -85,12 +85,13 @@ def as_u16(t: torch.Tensor) -> np.ndarray:
 
 
 def timed(fn, repeats: int):
-    best, out = float("inf"), None
+    """Returns (result, best seconds, worst seconds) over `repeats` runs."""
+    times, out = [], None
     for _ in range(repeats):
         t0 = time.perf_counter()
         out = fn()
-        best = min(best, time.perf_counter() - t0)
-    return out, best
+        times.append(time.perf_counter() - t0)
+    return out, min(times), max(times)
 
 
 class Acc:
@@ -98,37 +99,38 @@ class Acc:
 
     def __init__(self):
         self.raw = self.comp = 0
-        self.tc = self.td = 0.0
+        self.tc = self.td = self.td_worst = 0.0
 
-    def add(self, raw, comp, tc, td):
-        self.raw += raw; self.comp += comp; self.tc += tc; self.td += td
+    def add(self, raw, comp, tc, td, td_worst):
+        self.raw += raw; self.comp += comp; self.tc += tc; self.td += td; self.td_worst += td_worst
 
     def row(self):
         mb = self.raw / 1e6
         return {"sampled_mb": round(mb, 1), "ratio": self.raw / self.comp,
                 "compressed_pct": 100 * self.comp / self.raw,
                 "compress_mb_s": mb / self.tc if self.tc else None,
-                "decompress_mb_s": mb / self.td if self.td else None}
+                "decompress_mb_s": mb / self.td if self.td else None,
+                "decompress_mb_s_worst": mb / self.td_worst if self.td_worst else None}
 
 
 def bench_bf16(u16, accs, reps):
     raw = u16.nbytes
     for codec in C.bf16_codecs():
         slow = codec.comp.name == "zstd-19"
-        blobs, tc = timed(lambda: codec.compress(u16), 1 if slow else reps)
-        back, td = timed(lambda: codec.decompress(blobs, u16.size), reps)
+        blobs, tc, _ = timed(lambda: codec.compress(u16), 1 if slow else reps)
+        back, td, tdw = timed(lambda: codec.decompress(blobs, u16.size), reps)
         if not np.array_equal(back, u16):
             raise AssertionError(f"{codec.name} round-trip mismatch")
-        accs[codec.name].add(raw, sum(map(len, blobs)), tc, td)
+        accs[codec.name].add(raw, sum(map(len, blobs)), tc, td, tdw)
 
 
 def bench_bytes(buf: np.ndarray, accs, reps):
     for comp in (C.Lz4(), C.Zstd(3), C.Zstd(19)):
-        blob, tc = timed(lambda: comp.compress(memoryview(buf)), 1 if comp.name == "zstd-19" else reps)
-        back, td = timed(lambda: comp.decompress(blob, buf.nbytes), reps)
+        blob, tc, _ = timed(lambda: comp.compress(memoryview(buf)), 1 if comp.name == "zstd-19" else reps)
+        back, td, tdw = timed(lambda: comp.decompress(blob, buf.nbytes), reps)
         if back != buf.tobytes():
             raise AssertionError(f"{comp.name} round-trip mismatch")
-        accs[comp.name].add(buf.nbytes, len(blob), tc, td)
+        accs[comp.name].add(buf.nbytes, len(blob), tc, td, tdw)
 
 
 def main():
@@ -143,7 +145,7 @@ def main():
     torch.set_num_threads(1)
     prefix = "phase1_quick" if args.quick else "phase1"
     budget = (16 if args.quick else args.sample_mb) * 1e6
-    reps = 1 if args.quick else 3
+    reps = 1 if args.quick else 5
 
     index = index_tensors(args.model_dir)
     names = sorted(index)
@@ -254,14 +256,16 @@ def main():
     # ---- write ---------------------------------------------------------------
     gpu_note = ("GPU codec speeds not measured: no CUDA device on this machine"
                 if not torch.cuda.is_available() else
-                "GPU codec speeds not measured: needs nvCOMP, not wired up in Phase 1")
+                "GPU codecs (nvCOMP, dfloat11) are measured by experiments/phase1_gpu_codecs.py "
+                "-> results/phase1_gpu_*; the gpu_* columns here stay empty")
     try:
         import dfloat11  # noqa: F401
-        df11 = "installed"
+        df11 = "importable; measured in experiments/phase1_gpu_codecs.py"
     except Exception as e:  # dfloat11 imports cupy (CUDA) at import time
         df11 = f"not usable ({type(e).__name__}: {e}); replaced by computed Huffman-on-exponent size"
     notes = {"speeds": "single-threaded CPU, MB/s of uncompressed input, split/merge transform included; "
-                       "compress = best of N (1 run for zstd-19), decompress = best of N",
+                       f"compress = best of {reps} (1 run for zstd-19), decompress = best of {reps}, "
+                       f"decompress_mb_s_worst = slowest of {reps}",
              "gpu": gpu_note, "dfloat11": df11,
              "sampling": f"entropy on all tensors; codecs on <= {budget / 1e6:.0f} MB per group (seeded), "
                          "each tensor compressed independently",
