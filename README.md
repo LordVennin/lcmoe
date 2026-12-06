@@ -16,6 +16,31 @@ bigger hardware.
 | 2 | How predictable is routing, and how well does an expert cache work? | not started |
 | 3 | Working prototype: compressed experts + on-demand cache, bit-exact | not started |
 
+## Target hardware
+
+Two kinds of machine, and the design has to work on both:
+
+| | Discrete GPU (RTX 4090, used for all runs so far) | Unified memory (AMD Strix Halo, planned) |
+|---|---|---|
+| Memory | 24 GB VRAM + separate system RAM | one pool shared by CPU and GPU |
+| What compression saves | VRAM, if compressed experts live in VRAM | total memory |
+| Moving an expert to the GPU | a copy over PCIe, or a decode in VRAM | no copy |
+| CUDA (nvCOMP, `dfloat11` kernel) | yes | no |
+| Decoder that works | GPU entropy coders, or CPU zstd | CPU zstd on many cores (a GPU decoder would need porting) |
+
+Consequences:
+
+- The codec is a pluggable backend. **CPU zstd (byte split, chunked) is the
+  portable backend and must always work**; nvCOMP ANS is an optional
+  CUDA-only backend. Nothing in the cache, the routing analysis or the
+  correctness checks may depend on CUDA.
+- On unified memory there is no "offload experts to CPU RAM" baseline and no
+  VRAM/RAM split: compressed experts and the decoded cache come out of the
+  same pool, so the cache break-even (finding 6) is the binding constraint
+  and results must report total memory.
+- Nothing has been run on a Strix Halo yet. Its numbers below are absent, not
+  estimated.
+
 ## Setup
 
 ```bash
@@ -52,6 +77,8 @@ in JSON, and as a leading `# env:` comment line in CSV (read those with
 .venv/bin/python experiments/phase1_compressibility.py --sample-mb 0   # codecs on every tensor (hours)
 .venv/bin/python experiments/phase1_gpu_codecs.py --quick        # GPU codecs, 3 tensors, ~10 s -> results/phase1_gpu_quick_*
 .venv/bin/python experiments/phase1_gpu_codecs.py                # GPU codecs, 12 tensors   -> results/phase1_gpu_*
+.venv/bin/python experiments/phase1_cpu_threads.py --quick       # CPU thread scaling, ~20 s -> results/phase1_cpu_threads_quick*
+.venv/bin/python experiments/phase1_cpu_threads.py               # CPU thread scaling, ~1 min -> results/phase1_cpu_threads*
 ```
 
 What it does:
@@ -86,7 +113,14 @@ What it does:
   package's Huffman coder and CUDA kernel, CPU zstd followed by a host-to-GPU
   copy, and a plain host-to-GPU copy of the uncompressed tensor.
 
-Outputs: `results/phase1_table.md` (all tables), `phase1_entropy.csv`,
+- **CPU thread scaling** (`phase1_cpu_threads.py`), the portable path: 8
+  seeded experts, zstd-19, each stream cut into independent chunks, one job
+  per chunk decoding into per-thread buffers and merging into the output,
+  on 1 to 16 Python threads. Measures one expert alone (latency) and all 8
+  together (throughput), median of 9 runs. Needs no GPU.
+
+Outputs: `phase1_cpu_threads.csv`, `.json`, `_table.md`, `.png`;
+`results/phase1_table.md` (all tables), `phase1_entropy.csv`,
 `phase1_compression.csv`, `phase1_expert_layers.csv`, `phase1.json`,
 `phase1_ratio.png`, `phase1_quant.png`; `phase1_gpu_table.md`,
 `phase1_gpu_codecs.csv`, `phase1_gpu.json`, `phase1_gpu_speed.png`.
@@ -183,8 +217,25 @@ runs; "ms per expert" is the time for one 12.6 MB expert at that speed):
    block position metadata. Its encoder is a pure-Python loop: 8.5 MB/s, so
    about 25 minutes for all experts.
 
+10. **On the CPU alone, threads bring an expert down from 6 ms to about
+    1.5 ms.** Byte split + zstd-19 in 256 KiB chunks: 6.2 ms on 1 thread,
+    1.9 ms on 4, 1.5 ms on 8, 1.4 ms on 16; batched throughput goes from
+    1.9 to about 9 GB/s. Chunking costs no ratio (1.495 against 1.496). That
+    is the speed available without CUDA: about 6 times slower than nvCOMP
+    ANS, and roughly 0.2 s per token with no cache, so on a machine without
+    CUDA the cache hit rate matters again.
+
+![CPU thread scaling](results/phase1_cpu_threads.png)
+
 Negative results:
 
+- **CPU decoding stops scaling at about 8 threads** on this 8-core, 16-thread
+  CPU, at 4 to 5 times the single-thread speed, and without chunks it stops
+  at 4. The limit is probably memory bandwidth (not verified).
+- **Field split scales worse than byte split across threads** (best 7.3 GB/s
+  against 9.8 GB/s, and erratic at 16 threads), because its numpy merge makes
+  several passes over the data. Byte split is the better CPU choice once
+  threads are used, reversing the single-thread result.
 - **General-purpose codecs gain nothing from the GPU.** nvCOMP zstd (1.28x,
   1.4 GB/s) and GDeflate (1.28x, 3 GB/s) are no faster than one CPU core
   running zstd, and nvCOMP compresses in 64 KiB chunks at a low level, so the
@@ -220,7 +271,16 @@ Caveats:
 - GPU compression speed was recorded but does not matter: compression is done
   once, offline.
 
-Choice for Phase 3 (changed from the first run, which picked bytesplit +
-zstd-19 on CPU): **nvCOMP ANS in 16-bit float mode with compaction, compressed
-experts held in VRAM**, with the `dfloat11` kernel as the alternative to try
-if decode time turns out to matter. The CPU fallback is fieldsplit + zstd-19.
+Choice for Phase 3 (changed twice: the first run picked bytesplit + zstd-19
+on one CPU thread, the GPU run picked nvCOMP ANS): two backends behind one
+interface.
+
+- **Portable, required: bytesplit + zstd-19 in 256 KiB chunks, decoded on CPU
+  threads.** Works on any machine, including unified memory. 1.495x, about
+  1.5 ms per expert on 8 threads here.
+- **Optional, CUDA only: nvCOMP ANS in 16-bit float mode with compaction,
+  compressed experts in VRAM.** 1.497x, 0.23 ms per expert. The `dfloat11`
+  kernel (0.08 ms, 1.481x) is the alternative.
+
+The two use different stored formats, so a model is compressed once per
+backend.

@@ -9,6 +9,14 @@ Read `README.md` first: it has the layout, the reproduction commands and the
 Phase 1 findings. This file covers what the README does not: the remaining
 brief, decisions already made, and things to watch for.
 
+## Target hardware (added 2026-12-06, from the owner)
+
+The owner also expects to use this on an AMD Strix Halo unified-memory
+system, not only on the RTX 4090. No CUDA there, and no VRAM/RAM split. See
+"Target hardware" in the README. The design must not depend on CUDA: CPU zstd
+is the required backend, GPU codecs are optional. Not yet known: that
+machine's RAM size, OS, inference stack and which model it should run.
+
 ## Project goal
 
 Measure whether keeping MoE expert weights losslessly compressed in memory,
@@ -115,8 +123,8 @@ and RAM, and confirm with the owner before downloading.
 ## Decisions already made
 
 - **Superseded, see the README's Phase 1 "Choice for Phase 3"**: on the 4090,
-  nvCOMP ANS (16-bit float mode) decoding in VRAM is the proposed codec, pending
-  the owner's agreement. The original decision was: `bytesplit+zstd-19`. It is 0.8% larger than
+  nvCOMP ANS (16-bit float mode) decoding in VRAM is the optional CUDA backend and
+  chunked bytesplit+zstd-19 on CPU threads is the required portable one. The original decision was: `bytesplit+zstd-19`. It is 0.8% larger than
   `fieldsplit+zstd-19` but about 40% faster to decode on CPU, and compression
   happens once offline so level 19's slow compression does not matter.
   Revisit if GPU decoding changes the picture (a GPU codec such as nvCOMP ANS
