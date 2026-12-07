@@ -689,7 +689,7 @@ results in `results/strix_paging_bench_{hybrid,tablecpu}.json`:
 | configuration | generation, tokens/s | prompt processing, tokens/s |
 |---|---|---|
 | Q8, GPU, experts of the last 12 layers and the n-gram table memory-mapped on the CPU side | 12.6 to 14.8 | 14 |
-| Q8, same with 16 layers on the CPU side | 11.3 to 12.7 | 10 |
+| Q8, same with 16 layers on the CPU side | 11.3 to 13.2 | 10 |
 | Q4, GPU, only the n-gram table memory-mapped on the CPU side | 26.4, 26.2 | 189 to 216 |
 | Q4, GPU, everything on the GPU (same prompts) | 27.0, 26.6 | 198 to 227 |
 
