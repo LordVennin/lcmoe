@@ -42,6 +42,14 @@ meaningful memory without changing model outputs, and what it costs in speed.
 | Q8 GGUF (163 GB) memory-mapped on the Strix Halo CPU, kernel paging | done: 12 tokens/s against 13.3 for Q4 on CPU and 26.9 for Q4 on GPU, `results/strix_paging_bench*.json` |
 | Phase 3: working prototype and benchmarks | **not started** |
 
+**Owner's verdict (2026-12-07):** on the Strix Halo, llama.cpp at 27 tokens/s
+(Q4 on GPU) is too slow to use; Halogen runs Q4 at 60+ (owner's figure). CPU
+inference is out. Halogen is closed and accepts only 4-bit experts, although
+it holds only about 62 GiB resident, so higher-precision experts would fit if
+its authors supported them. The llama.cpp routes measured here (Q8 paged on
+CPU, Q5 on GPU with the table paged) are therefore not being pursued. See the
+README sections "Q8 larger than memory" and "On the GPU".
+
 All work so far is on branch `ccr-344cc9d5-tkxqip`; the default branch is
 empty. Ask the owner which branch they want you to continue on.
 
