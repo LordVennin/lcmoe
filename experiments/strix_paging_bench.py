@@ -38,6 +38,16 @@ CONFIGS = {
     "q4-cpu": ("q4", ["-ngl", "0", "--device", "none", "--load-mode", "mmap"]),
     "q8-cpu": ("q8", ["-ngl", "0", "--device", "none", "--load-mode", "mmap"]),
 }
+N_LAYERS = 48
+for _n in (8, 10, 12, 14, 16, 20, 24):
+    # Q8 with everything on the GPU except the n-gram table and the experts of the last _n layers, which stay
+    # memory-mapped on the CPU side (2.67 GB of experts per layer; the GPU side then holds about
+    # 5.5 + 2.67 * (48 - _n) GB)
+    _layers = "|".join(str(i) for i in range(N_LAYERS - _n, N_LAYERS))
+    CONFIGS[f"q8-hyb{_n}"] = ("q8", ["-ngl", "999", "-fa", "on", "--load-mode", "mmap", "-ot",
+                                     f"blk\\.({_layers})\\.ffn_(gate|up|down)_exps\\.weight=CPU,per_layer_token_embd=CPU"])
+# Q4 on the GPU with only the n-gram lookup table left memory-mapped on the CPU side
+CONFIGS["q4-gpu-tablecpu"] = ("q4", ["-ngl", "999", "-fa", "on", "--load-mode", "mmap", "-ot", "per_layer_token_embd=CPU"])
 PROMPT_IDS = [0, 75, 150, 225, 1, 76, 151, 226]       # code, math, prose, chat, twice (phase2_prompts.txt order)
 DISK = "nvme0n1"
 
@@ -112,10 +122,10 @@ def main():
     rows = []
     for c in configs:
         model = CONFIGS[c][0]
-        passes = args.passes or (2 if c == "q8-cpu" else 1)
+        passes = args.passes or (2 if c.startswith("q8") else 1)
         if c != "q4-gpu" and not args.keep_cache:
             drop_model_cache(model)      # start each CPU configuration cold
-        use = ids[:3] if c == "q4-gpu" else ids      # every GPU run reloads the whole model
+        use = ids[:3] if c == "q4-gpu" and not args.prompt_ids else ids      # every GPU run reloads the whole model
         for ps in range(passes):
             for i in use:
                 r = run(c, texts[i][:args.prompt_chars], n, f"{c}_pass{ps + 1}_prompt{i}")

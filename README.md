@@ -680,3 +680,36 @@ tokens; behaviour when other programs want memory; long sessions. No
 lossless compression is involved in this test: on Q8 it would shrink the
 file by 6% (Phase 1), which would cut disk reads slightly and no more.
 
+### On the GPU (the owner's requirement: CPU speeds are too slow)
+
+Two follow-ups with llama.cpp's existing `--override-tensor` option, same
+script (`--configs q8-hyb12,q8-hyb16` and `--configs q4-gpu-tablecpu,q4-gpu`),
+results in `results/strix_paging_bench_{hybrid,tablecpu}.json`:
+
+| configuration | generation, tokens/s | prompt processing, tokens/s |
+|---|---|---|
+| Q8, GPU, experts of the last 12 layers and the n-gram table memory-mapped on the CPU side | 12.6 to 14.8 | 14 |
+| Q8, same with 16 layers on the CPU side | 11.3 to 12.7 | 10 |
+| Q4, GPU, only the n-gram table memory-mapped on the CPU side | 26.4, 26.2 | 189 to 216 |
+| Q4, GPU, everything on the GPU (same prompts) | 27.0, 26.6 | 198 to 227 |
+
+1. **Negative: splitting Q8 between GPU and CPU by layer is no faster than
+   the CPU alone** (12 to 15 tokens per second) and prompt processing is
+   slower than on the CPU. One of the first runs also crashed with a Vulkan
+   "device lost" error. Each load took a minute and read the file again.
+2. **The n-gram table can leave the GPU at almost no cost**: 26.4 against
+   27.0 tokens per second. It is read by lookup, so it can stay memory-mapped
+   and paged from the SSD. In the Q4 file it is 28.8 GB.
+3. That frees GPU memory for higher-precision experts. From the headers of
+   the published files (not downloaded):
+
+   | file (unsloth) | size | experts | n-gram table | must be on the GPU (experts + rest) |
+   |---|---|---|---|---|
+   | UD-Q4_K_XL (in use now) | 111 GB | 77 GB | 28.8 GB (4-bit) | 82.5 GB |
+   | UD-Q5_K_XL | 158 GB | 98 GB | 54.4 GB (Q8) | 103.9 GB |
+   | UD-Q6_K_XL | 169 GB | 109 GB | 54.4 GB (Q8) | 114.8 GB |
+
+   With 122 GB usable, UD-Q5_K_XL would leave about 18 GB for the system,
+   the context and the page cache of the table; UD-Q6_K_XL about 7 GB. Not
+   yet tested: whether the part of the table in use fits in what is left.
+
