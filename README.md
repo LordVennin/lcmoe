@@ -632,3 +632,51 @@ Limits:
   these figures are for token-by-token generation.
 - Whether the run used the GPU was not recorded (`-ngl 999` was requested).
 
+## Q8 larger than memory, paged by the kernel (measured on the Strix Halo)
+
+```bash
+# on the Strix Halo, in ~/lcmoe-work (needs the llama.cpp build and both GGUF files)
+python3 strix_paging_bench.py --quick
+python3 strix_paging_bench.py                     # -> results/strix_paging_bench.json, 12 minutes
+python3 strix_paging_bench.py --configs q8-cpu --keep-cache --passes 1 --n-predict 400 \
+    --prompt-ids 2,77,152,227,3,78,153,228,40,110,190,260 --out paging_bench_new_prompts
+```
+
+`experiments/strix_paging_bench.py` generates text with llama.cpp's
+`llama-completion` (greedy, 600-character prompts from the Phase 2 set) in
+three configurations. The Q8_0 GGUF is 162.6 GB; the machine has 122 GB
+usable. Memory-mapped on the CPU backend, the kernel keeps what fits in the
+page cache and reads the rest from the NVMe drive on demand.
+
+| configuration | generation, tokens/s | prompt processing, tokens/s | read from disk per generated token |
+|---|---|---|---|
+| Q4, GPU (how the machine runs llama.cpp today) | 26.9 (2 runs) | 214 | none after loading |
+| Q4, CPU, memory-mapped, fits in memory | 13.3 (7 runs: 12.2 to 13.7) | 67 | none once warm |
+| Q8, CPU, memory-mapped, first pass from a cold cache | 9.1 (5 runs: 6.2 to 11.0) | 22 | 63 MB (median) |
+| Q8, same 8 prompts again | 12.1 (5 runs: 11.7 to 12.2) | 42 | 3.9 MB |
+| Q8, 12 prompts not seen before, 400 tokens | 11.9 (10 runs: 10.9 to 12.3) | 44 | 3.7 MB |
+
+Speeds are over runs that generated at least 50 tokens; some runs ended early
+at an end-of-text token.
+
+1. **Q8 runs on this machine, at 12 tokens per second on the CPU**, although
+   the file is 40 GB larger than memory. That is 90% of the speed of Q4 on
+   the same CPU backend (13.3), where everything fits.
+2. **Paging costs little once warm**: 2 to 14 MB read per generated token on
+   prompts the cache had not seen, less than the 38 MB estimated from the
+   routing traces. (The figure includes reads during loading and prompt
+   processing, so it overstates generation alone.)
+3. **Warm-up takes a few prompts.** From a cold cache the first prompts ran
+   at 6 to 8 tokens per second, with 150 GB read over the first 8 prompts.
+4. **Negative: it is less than half the speed of Q4 on the GPU** (26.9).
+   The GPU backend copies weights into GPU buffers and cannot page them, so
+   Q8 does not load there. Paging on the GPU would need engine changes.
+5. Prompt processing is slower with Q8 paged (44 against 67 tokens per
+   second on the CPU), as expected: a batch needs many more experts at once.
+
+Not measured: whether Q8 output is better than Q4 (the reason to want it);
+Halogen's speed with its own 4-bit format; contexts longer than about 550
+tokens; behaviour when other programs want memory; long sessions. No
+lossless compression is involved in this test: on Q8 it would shrink the
+file by 6% (Phase 1), which would cut disk reads slightly and no more.
+

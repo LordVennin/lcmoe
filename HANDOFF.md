@@ -39,6 +39,7 @@ meaningful memory without changing model outputs, and what it costs in speed.
 | Phase 1: re-run on the 4090 PC, GPU codec speeds, real `dfloat11` run | done, results in `results/phase1_gpu_*` |
 | Phase 1b: ideas beyond the lossless floor | done, results in `results/phase1b_*`, findings in the README |
 | Phase 2: routing traces and cache simulation | done on OLMoE, results in `results/phase2_*`, findings in the README (negative: 63% LRU hit rate at break-even). Also done for Qwen3.8-Flash-Next (Q4 GGUF traced on the Strix Halo, `results/phase2_flashnext_*`): much more local, 85% LRU hit rate with a quarter of experts held |
+| Q8 GGUF (163 GB) memory-mapped on the Strix Halo CPU, kernel paging | done: 12 tokens/s against 13.3 for Q4 on CPU and 26.9 for Q4 on GPU, `results/strix_paging_bench*.json` |
 | Phase 3: working prototype and benchmarks | **not started** |
 
 All work so far is on branch `ccr-344cc9d5-tkxqip`; the default branch is
